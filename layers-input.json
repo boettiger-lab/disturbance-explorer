@@ -257,7 +257,8 @@
           "style": {
             "line_opacity": 0,
             "selected": "#ff8a3d",
-            "selected_width": 2.2
+            "selected_width": 2.2,
+            "line": "rgba(0,0,0,0)"
           }
         },
         "hint": "Type a fire's name to find it among the CAL FIRE perimeters (1878–2025), or click a perimeter on the map. A fire's report ignores the year window.",
@@ -274,7 +275,19 @@
         "search": "SELECT SWAP_Scientific AS id, SWAP_Common AS name, concat_ws(' · ', SWAP_Scientific, TaxGroup, NULLIF(ListingStatus, 'No listing status')) AS label, ST_XMin(geom) AS xmin, ST_YMin(geom) AS ymin, ST_XMax(geom) AS xmax, ST_YMax(geom) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-swap/california/swap-2025/sgcn-ranges.parquet') WHERE Range <> 'No Range' AND (SWAP_Common ILIKE '%{{QUERY}}%' OR SWAP_Scientific ILIKE '%{{QUERY}}%') ORDER BY length(SWAP_Common) LIMIT 12",
         "lookup": "SELECT SWAP_Scientific AS id, SWAP_Common AS name, concat_ws(' · ', SWAP_Scientific, TaxGroup, NULLIF(ListingStatus, 'No listing status')) AS label, ST_XMin(geom) AS xmin, ST_YMin(geom) AS ymin, ST_XMax(geom) AS xmax, ST_YMax(geom) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-swap/california/swap-2025/sgcn-ranges.parquet') WHERE SWAP_Scientific = '{{ID}}' LIMIT 1",
         "cells": "SELECT DISTINCT h0, h8, h10 FROM read_parquet('s3://public-swap/california/swap-2025/sgcn-ranges/hex/h0=*/data_0.parquet') WHERE SWAP_Scientific = '{{ID}}'",
-        "hint": "Search the 2025 State Wildlife Action Plan's Species of Greatest Conservation Need by common or scientific name. The report covers fires within the species' range."
+        "hint": "Search the 2025 State Wildlife Action Plan's Species of Greatest Conservation Need by common or scientific name. The report covers fires within the species' range.",
+        "boundary": {
+          "url": "https://s3-west.nrp-nautilus.io/public-swap/california/swap-2025/sgcn-ranges.pmtiles",
+          "source_layer": "sgcn-ranges",
+          "id_prop": "SWAP_Scientific",
+          "name_prop": "SWAP_Common",
+          "style": {
+            "line_opacity": 0,
+            "selected": "#ff8a3d",
+            "selected_width": 2.2,
+            "line": "rgba(0,0,0,0)"
+          }
+        }
       },
       {
         "id": "county",
