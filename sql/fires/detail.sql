@@ -1,4 +1,4 @@
-SELECT FIRE_NAME AS fire, YEAR_ AS year, strftime(ALARM_DATE, '%B %-d, %Y') AS alarm,
+SELECT array_to_string(list_transform(string_split(lower(FIRE_NAME), ' '), w -> upper(w[1]) || w[2:]), ' ') AS fire, YEAR_ AS year, strftime(ALARM_DATE, '%B %-d, %Y') AS alarm,
        strftime(CONT_DATE, '%B %-d, %Y') AS contained,
        printf('%,.0f', GIS_ACRES) AS acres, AGENCY AS agency,
        COALESCE(NULLIF(COMPLEX_NAME, ''), '—') AS complex,

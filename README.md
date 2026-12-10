@@ -4,21 +4,21 @@ A demonstration of what a biodiversity data commons makes possible: linking dist
 
 **Live:** <https://disturbance.nrp-nautilus.io>
 
-The app is a [GLEN](https://github.com/SchmidtDSE/glen) v5 configuration: `index.html`, `layers-input.json`, `system-prompt.md`, the SQL under `sql/` and the manifests under `k8s/`. glen is pinned to commit `63ce5fe` of SchmidtDSE/glen `main`, the first with the v5 report, the SDM tab and search kinds. Move every `glen@` reference in `index.html` and `layers-input.json` together.
+The app is a [GLEN](https://github.com/SchmidtDSE/glen) v5 configuration: `index.html`, `layers-input.json`, `system-prompt.md`, the SQL under `sql/` and the manifests under `k8s/`. glen is pinned to the v5.0.0 release. Move every `glen@` reference in `index.html` and `layers-input.json` together.
 
 ## Tabs
 
-- **Report.** The analysis as fixed, reviewable SQL, for one subject at a time.
-- **Layers.** CAL FIRE perimeters with a fire-year slider, MTBS perimeters, FPA-FOD ignitions, wildfire hazard potential, CWHR habitat types, SGCN ranges, 30x30 conserved areas, CalEnviroScreen 5.0, census tracts and counties.
+- **Explore.** The analysis as fixed, reviewable SQL, for one subject at a time.
+- **View.** CAL FIRE perimeters with a fire-year slider, MTBS perimeters, FPA-FOD ignitions, wildfire hazard potential, CWHR habitat types, SGCN ranges, 30x30 conserved areas, CalEnviroScreen 5.0, census tracts and counties.
 - **Species models.** glen's SDM plugin: fit a species distribution model from GBIF records or uploaded points (eDNA, acoustic or camera detections) on the hexsdm server, to show how new monitoring data changes the picture.
 - **Chat.** An agent with the same data and the report's subjects.
 
-## Report subjects
+## Subjects on the Explore tab
 
 | Kind | Chosen by | What the report covers |
 |---|---|---|
 | California | default | Every California fire in the year window |
-| One fire | search by fire or complex name, or a click on a perimeter | That fire alone; the window does not apply |
+| One fire | type a name to find it among all 23,317 California perimeters, or click a perimeter while One fire is chosen | That fire alone; the window does not apply |
 | Species | search the SWAP 2025 SGCN by name | Fires in the window within the species' range, and a section on the range's fire history since 1950 |
 | Counties | list or map | Fires in the window within the county |
 | Your area | draw or upload GeoJSON | Fires in the window within the area |
