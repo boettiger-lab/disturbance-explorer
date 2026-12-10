@@ -176,6 +176,14 @@
       }
     },
     {
+      "url": "plugins/fire-years.js",
+      "options": {
+        "param": "years",
+        "layer": "calfire-2025-firep/firep-pmtiles",
+        "field": "YEAR_"
+      }
+    },
+    {
       "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/sdm.js",
       "options": {
         "label": "Species models",
@@ -925,16 +933,6 @@
             "AGENCY",
             "CAUSE"
           ],
-          "control": {
-            "type": "slider",
-            "field": "YEAR_",
-            "label": "Fire year",
-            "min": 1950,
-            "max": 2025,
-            "step": 1,
-            "mode": "range",
-            "default": "2020,2025"
-          },
           "default_filter": [
             "==",
             [
