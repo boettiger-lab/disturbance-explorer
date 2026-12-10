@@ -606,6 +606,57 @@
       ]
     },
     {
+      "id": "mobi",
+      "label": "Biodiversity importance",
+      "color": "#6a1b9a",
+      "blurb": "How many imperiled species NatureServe's Map of Biodiversity Importance (MoBI) models on the burned ground.",
+      "method": "MoBI (Hamilton et al. 2022, Ecological Applications 32:e2534) stacks expert-reviewed habitat models for 2,216 imperiled species of the contiguous US (G1–G2 or listed under the Endangered Species Act): 1,636 plants, 228 freshwater mussels and crayfishes, 168 fishes, 66 amphibians, 43 bumble bees and butterflies, 36 reptiles, 24 mammals and 15 birds. The layer here is MoBI's richness, the count of those species with modeled habitat in a cell, at H3 resolution 8, where each cell keeps the highest count among the 990 m pixels it covers. Burned area is rolled up to resolution 8 and richness averaged weighted by burned area; counts are not added across cells. California's richest tenth of cells have 8 or more species. Individual species' models are not public.",
+      "queries": {
+        "mobi_summary": {
+          "file": "sql/mobi/summary.sql"
+        },
+        "mobi_classes": {
+          "file": "sql/mobi/classes.sql"
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "mobi_summary",
+          "field": "mean_richness",
+          "label": "Imperiled species per cell, on average",
+          "format": "num1",
+          "detail_field": "max_richness",
+          "detail_format": "int",
+          "detail_template": "up to {} in one cell"
+        },
+        {
+          "type": "number",
+          "query": "mobi_summary",
+          "field": "frac_top",
+          "label": "Burned ground in California's richest tenth",
+          "format": "pct",
+          "detail_field": "acres_top",
+          "detail_format": "acres"
+        },
+        {
+          "type": "bar",
+          "query": "mobi_classes",
+          "title": "Acres burned by imperiled-species richness",
+          "category": "richness",
+          "series": [
+            {
+              "field": "acres",
+              "label": "Acres",
+              "color": "#6a1b9a"
+            }
+          ],
+          "format": "acres",
+          "label_width": 120
+        }
+      ]
+    },
+    {
       "id": "species",
       "label": "Species of Greatest Conservation Need",
       "color": "#6a1b9a",
@@ -1112,6 +1163,20 @@
             "NAME",
             "GEOID"
           ]
+        }
+      ]
+    },
+    {
+      "collection_id": "mobi-species-richness-all",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-mobi/mobi-species-richness-all/stac-collection.json",
+      "assets": [
+        {
+          "id": "species-richness-all-cog",
+          "display_name": "Imperiled species richness (NatureServe MoBI)",
+          "group": "Species",
+          "visible": false,
+          "colormap": "magma",
+          "rescale": "0,15"
         }
       ]
     }

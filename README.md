@@ -9,7 +9,7 @@ The app is a [GLEN](https://github.com/SchmidtDSE/glen) v5 configuration: `index
 ## Tabs
 
 - **Explore.** The analysis as fixed, reviewable SQL, for one subject at a time.
-- **View.** CAL FIRE perimeters with a fire-year slider, MTBS perimeters, FPA-FOD ignitions, wildfire hazard potential, CWHR habitat types, SGCN ranges, 30x30 conserved areas, CalEnviroScreen 5.0, census tracts and counties.
+- **View.** CAL FIRE perimeters with a fire-year slider, MTBS perimeters, FPA-FOD ignitions, wildfire hazard potential, CWHR habitat types, SGCN ranges, NatureServe's imperiled-species richness (MoBI), 30x30 conserved areas, CalEnviroScreen 5.0, census tracts and counties.
 - **Species models.** glen's SDM plugin: fit a species distribution model from GBIF records or uploaded points (eDNA, acoustic or camera detections) on the hexsdm server, to show how new monitoring data changes the picture.
 - **Chat.** An agent with the same data and the report's subjects.
 
@@ -30,11 +30,12 @@ The fire-year control (1950–2025, default 2020–2025) sets `{{YEARS_MIN}}` an
 1. **Fires.** Count, burned acres, ground burned more than once, acres by year and by cause, the largest fires. For one fire: its dates, cause and agency.
 2. **Burn severity.** MTBS severity classes on each burned cell in the year it burned, and the share of burned ground MTBS mapped.
 3. **Habitats burned.** CWHR wildlife-habitat types (about 60 classes) on burned ground.
-4. **Species of Greatest Conservation Need.** Each SGCN range the fires reached: share of range burned, share of range in 30x30, and share of its burned ground that is unprotected.
-5. **Species range** (species only). Range size, share in 30x30, share burned since 1950 and since 2015, and acres burned by decade.
-6. **Conserved land.** Burned ground in GAP 1–2, GAP 3–4 and non-conserved land.
-7. **Communities.** Census tracts burned into, their population, and the share of burned ground in CalEnviroScreen disadvantaged tracts.
-8. **Fire records.** The same fires in CAL FIRE, MTBS, FIRED, FPA-FOD and ICS-209-PLUS (structures destroyed, fatalities, evacuations).
+4. **Biodiversity importance.** NatureServe's Map of Biodiversity Importance (MoBI; Hamilton et al. 2022, doi:10.1002/eap.2534) on burned ground: imperiled species per cell (area-weighted mean), the share of burned ground in California's richest tenth of cells (8 or more species), and acres by richness class. MoBI models 2,216 G1–G2 or ESA-listed species; 304 of them are also California SGCN. Its per-species models are not public, only the richness layer.
+5. **Species of Greatest Conservation Need.** Each SGCN range the fires reached: share of range burned, share of range in 30x30, and share of its burned ground that is unprotected.
+6. **Species range** (species only). Range size, share in 30x30, share burned since 1950 and since 2015, and acres burned by decade.
+7. **Conserved land.** Burned ground in GAP 1–2, GAP 3–4 and non-conserved land.
+8. **Communities.** Census tracts burned into, their population, and the share of burned ground in CalEnviroScreen disadvantaged tracts.
+9. **Fire records.** The same fires in CAL FIRE, MTBS, FIRED, FPA-FOD and ICS-209-PLUS (structures destroyed, fatalities, evacuations).
 
 ## Testing the SQL
 
