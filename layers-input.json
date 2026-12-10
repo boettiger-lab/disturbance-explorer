@@ -606,6 +606,110 @@
       ]
     },
     {
+      "id": "landfire",
+      "label": "Vegetation and fuels",
+      "color": "#8d6e63",
+      "blurb": "What LANDFIRE maps on the burned ground today, how far it has departed from its historical fire regime, and the fuels on ground that has not burned in 75 years.",
+      "method": "LANDFIRE 2024 (version 2.5.0), 30 m, as the dominant class in each H3 resolution-10 cell; each burned cell counts once. LANDFIRE updates its maps for recent disturbance, so for older fires these maps show what the burned ground has become, not what burned. Vegetation is Existing Vegetation Type rolled up to its physiognomy; exotic herbaceous types are mostly invasive annual grasses, which can shorten the interval between fires. Vegetation Condition Class measures departure from the historical reference condition (I.A 0–16% to III.B 84–100%); water, developed, barren and agricultural land is not rated. Fuels are the 40 Scott and Burgan fire behavior fuel models grouped by the fuel that carries fire, on the subject's ground with no CAL FIRE perimeter since 1950.",
+      "queries": {
+        "evt": {
+          "file": "sql/landfire/evt.sql"
+        },
+        "evt_summary": {
+          "file": "sql/landfire/evt_summary.sql"
+        },
+        "vcc": {
+          "file": "sql/landfire/vcc.sql"
+        },
+        "fuels": {
+          "file": "sql/landfire/fuels.sql"
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "evt_summary",
+          "field": "frac_tree",
+          "label": "Burned ground mapped as forest in 2024",
+          "format": "pct"
+        },
+        {
+          "type": "number",
+          "query": "evt_summary",
+          "field": "frac_shrub_herb",
+          "label": "Mapped as shrub or herbaceous",
+          "format": "pct"
+        },
+        {
+          "type": "number",
+          "query": "evt_summary",
+          "field": "frac_exotic",
+          "label": "Mapped as exotic grasses and forbs",
+          "format": "pct",
+          "detail_field": "acres_exotic",
+          "detail_format": "acres"
+        },
+        {
+          "type": "bar",
+          "query": "evt",
+          "title": "Vegetation on burned ground, LANDFIRE 2024",
+          "category": "vegetation",
+          "limit": 12,
+          "series": [
+            {
+              "field": "acres",
+              "label": "Acres",
+              "color": "#8d6e63"
+            }
+          ],
+          "format": "acres",
+          "label_width": 170
+        },
+        {
+          "type": "bar",
+          "query": "vcc",
+          "title": "Departure from the historical fire regime on burned ground",
+          "category": "departure",
+          "series": [
+            {
+              "field": "acres",
+              "label": "Acres",
+              "color": "#bf360c"
+            }
+          ],
+          "format": "acres",
+          "label_width": 220
+        },
+        {
+          "type": "bar",
+          "query": "fuels",
+          "title": "Surface fuels on ground not burned since 1950",
+          "category": "fuel",
+          "series": [
+            {
+              "field": "acres_unburned",
+              "label": "Not burned since 1950",
+              "color": "#5d4037"
+            },
+            {
+              "field": "acres_burned",
+              "label": "Burned in the window",
+              "color": "#ff8a65"
+            }
+          ],
+          "format": "acres",
+          "label_width": 150,
+          "when": {
+            "kind": [
+              "county",
+              "species",
+              "area"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "mobi",
       "label": "Biodiversity importance",
       "color": "#6a1b9a",
@@ -1177,6 +1281,42 @@
           "visible": false,
           "colormap": "magma",
           "rescale": "0,15"
+        }
+      ]
+    },
+    {
+      "collection_id": "landfire-2024-evt",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-evt/stac-collection.json",
+      "assets": [
+        {
+          "id": "evt-cog",
+          "display_name": "Existing vegetation type (LANDFIRE 2024)",
+          "group": "Vegetation and fuels",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "collection_id": "landfire-2024-vcc",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-vcc/stac-collection.json",
+      "assets": [
+        {
+          "id": "vcc-cog",
+          "display_name": "Vegetation condition class (LANDFIRE 2024)",
+          "group": "Vegetation and fuels",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "collection_id": "landfire-2024-fbfm40",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-landfire/landfire-2024-fbfm40/stac-collection.json",
+      "assets": [
+        {
+          "id": "fbfm40-cog",
+          "display_name": "Surface fuel models (LANDFIRE 2024)",
+          "group": "Vegetation and fuels",
+          "visible": false
         }
       ]
     }
