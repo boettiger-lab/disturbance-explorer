@@ -53,7 +53,7 @@
     "github": "https://github.com/boettiger-lab/disturbance-explorer"
   },
   "export": true,
-  "max_queries_in_flight": 3,
+  "max_queries_in_flight": 16,
   "format": {
     "pct_decimals": 1
   },
