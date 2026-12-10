@@ -29,7 +29,7 @@ spec:
         - |
           git clone --depth 1 https://github.com/boettiger-lab/disturbance-explorer.git /tmp/repo
           cp /tmp/repo/index.html /tmp/repo/layers-input.json /tmp/repo/system-prompt.md /usr/share/nginx/html/
-          cp -r /tmp/repo/sql /usr/share/nginx/html/
+          cp -r /tmp/repo/sql /tmp/repo/plugins /usr/share/nginx/html/
           # The shared nginx snippets (glen-ops#340): glen-template's nginx-v2, fetched
           # by commit, since anyone who can push to glen-template can move a tag (glen-ops#365).
           git init -q /tmp/glen
