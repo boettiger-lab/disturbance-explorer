@@ -245,7 +245,12 @@
               "STATE"
             ],
             "CA"
-          ]
+          ],
+          "style": {
+            "line_opacity": 0,
+            "selected": "#ff8a3d",
+            "selected_width": 2.2
+          }
         },
         "hint": "Type a fire's name to find it among the CAL FIRE perimeters (1878–2025), or click a perimeter on the map. A fire's report ignores the year window.",
         "list": "SELECT CAST(_cng_fid AS VARCHAR) AS id, COALESCE(NULLIF(array_to_string(list_transform(string_split(lower(trim(FIRE_NAME)), ' '), w -> upper(w[1]) || w[2:]), ' '), ''), 'Unnamed') || ' (' || YEAR_ || ')' AS name, round(ST_XMin(Shape), 4) AS xmin, round(ST_YMin(Shape), 4) AS ymin, round(ST_XMax(Shape), 4) AS xmax, round(ST_YMax(Shape), 4) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-fire/calfire-2025/firep.parquet') WHERE STATE = 'CA' ORDER BY YEAR_ DESC, GIS_ACRES DESC"
