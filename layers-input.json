@@ -1,0 +1,1112 @@
+{
+  "catalog": "https://s3-west.nrp-nautilus.io/public-data/stac/catalog.json",
+  "titiler_url": "https://titiler.nrp-nautilus.io",
+  "auto_approve": true,
+  "header": {
+    "enabled": true,
+    "mode": "solid",
+    "title": "Wildfire and Biodiversity in California",
+    "nav": [
+      {
+        "label": "Data",
+        "href": "#data",
+        "external": false,
+        "icon": "database"
+      },
+      {
+        "label": "Source",
+        "href": "https://github.com/boettiger-lab/disturbance-explorer",
+        "external": true,
+        "icon": "github"
+      }
+    ]
+  },
+  "theme": {
+    "mode": "light",
+    "primary": "#b4441c"
+  },
+  "sidebar": {
+    "default_width": 640
+  },
+  "tabs": {
+    "sdm": "Species models"
+  },
+  "view": {
+    "center": [
+      -119.4,
+      37.4
+    ],
+    "zoom": 5.4
+  },
+  "default_basemap": "plain",
+  "welcome": {
+    "message": "I can help you explore how wildfire has touched California's habitats, its Species of Greatest Conservation Need, its conserved lands and its communities. Try asking:",
+    "examples": [
+      "Which habitat types burned most between 2020 and 2024?",
+      "Which listed species had the largest share of their range burned since 2017?",
+      "How much of the Dixie Fire burned at high severity, and in which habitats?",
+      "How much of the burned ground since 2020 lies in 30x30 Conservation Areas?",
+      "Show me disadvantaged communities near fires of the last five years."
+    ]
+  },
+  "links": {
+    "github": "https://github.com/boettiger-lab/disturbance-explorer"
+  },
+  "export": true,
+  "max_queries_in_flight": 3,
+  "format": {
+    "pct_decimals": 1
+  },
+  "plugins": [
+    {
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@63ce5fec4b3feca24e9909506d24da2fece85613/core/plugins/mcp.js",
+      "options": {
+        "servers": [
+          {
+            "url": "https://disturbance.nrp-nautilus.io/api/mcp",
+            "prompt": "geospatial-analyst"
+          },
+          {
+            "url": "https://disturbance.nrp-nautilus.io/api/sdm",
+            "optional": true
+          }
+        ]
+      }
+    },
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@63ce5fec4b3feca24e9909506d24da2fece85613/core/plugins/hex.js",
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@63ce5fec4b3feca24e9909506d24da2fece85613/core/plugins/draw.js",
+    {
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@63ce5fec4b3feca24e9909506d24da2fece85613/core/plugins/uploads.js",
+      "options": {}
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@63ce5fec4b3feca24e9909506d24da2fece85613/core/plugins/controls.js",
+      "options": {
+        "controls": [
+          {
+            "id": "years",
+            "label": "Fire years",
+            "token": "YEARS",
+            "control": "range",
+            "options": [
+              1950,
+              1951,
+              1952,
+              1953,
+              1954,
+              1955,
+              1956,
+              1957,
+              1958,
+              1959,
+              1960,
+              1961,
+              1962,
+              1963,
+              1964,
+              1965,
+              1966,
+              1967,
+              1968,
+              1969,
+              1970,
+              1971,
+              1972,
+              1973,
+              1974,
+              1975,
+              1976,
+              1977,
+              1978,
+              1979,
+              1980,
+              1981,
+              1982,
+              1983,
+              1984,
+              1985,
+              1986,
+              1987,
+              1988,
+              1989,
+              1990,
+              1991,
+              1992,
+              1993,
+              1994,
+              1995,
+              1996,
+              1997,
+              1998,
+              1999,
+              2000,
+              2001,
+              2002,
+              2003,
+              2004,
+              2005,
+              2006,
+              2007,
+              2008,
+              2009,
+              2010,
+              2011,
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018,
+              2019,
+              2020,
+              2021,
+              2022,
+              2023,
+              2024,
+              2025
+            ],
+            "default": [
+              2020,
+              2025
+            ],
+            "all_label": "1950–2025"
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@63ce5fec4b3feca24e9909506d24da2fece85613/core/plugins/sdm.js",
+      "options": {
+        "label": "Species models",
+        "methods_url": "https://schmidtdse.github.io/hexsdm/",
+        "gbif": {
+          "index": "s3://public-gbif/2026-09/species-h0-index.parquet",
+          "hex": "s3://public-gbif/2026-09/hex/h0=*/data_0.parquet",
+          "note": "Names are checked against the GBIF 2026-09 snapshot the model reads."
+        },
+        "land": "s3://public-bioclimate/chelsa-2-1/baseline-1981-2010/hex/h0=*/data_0.parquet",
+        "protected_areas": [
+          {
+            "label": "30x30 Conserved Areas",
+            "hex": "s3://public-ca30x30/conserved-areas-terrestrial-2025/hex/h0=*/data_0.parquet"
+          }
+        ],
+        "protected_label": "In California conserved areas"
+      }
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@63ce5fec4b3feca24e9909506d24da2fece85613/core/plugins/geolocate.js",
+      "options": {
+        "button": true,
+        "agent_tool": false
+      }
+    }
+  ],
+  "tokens": {
+    "FIRES": {
+      "file": "sql/tokens/fires.sql"
+    },
+    "CWHR_NAMES": {
+      "file": "sql/tokens/cwhr_names.sql"
+    },
+    "SGCN_ROWS": {
+      "file": "sql/species/sgcn.sql"
+    }
+  },
+  "subject": {
+    "label": "Subject",
+    "region": {
+      "id": "CA",
+      "label": "California",
+      "kind_label": "All fires",
+      "cells": "SELECT DISTINCT h0, h8, h10 FROM read_parquet('s3://public-fire/calfire-2025/firep/hex/h0=*/data_0.parquet') WHERE STATE = 'CA'"
+    },
+    "kinds": [
+      {
+        "id": "fire",
+        "label": "One fire",
+        "singular": "Fire",
+        "plural": "Fires",
+        "pick": [
+          "search",
+          "map"
+        ],
+        "search": "SELECT _cng_fid AS id, FIRE_NAME AS name, printf('%d · %,.0f acres', YEAR_, GIS_ACRES) AS label, ST_XMin(Shape) AS xmin, ST_YMin(Shape) AS ymin, ST_XMax(Shape) AS xmax, ST_YMax(Shape) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-fire/calfire-2025/firep.parquet') WHERE STATE = 'CA' AND (FIRE_NAME ILIKE '%{{QUERY}}%' OR COMPLEX_NAME ILIKE '%{{QUERY}}%') ORDER BY GIS_ACRES DESC LIMIT 12",
+        "lookup": "SELECT _cng_fid AS id, FIRE_NAME AS name, printf('%d · %,.0f acres', YEAR_, GIS_ACRES) AS label, ST_XMin(Shape) AS xmin, ST_YMin(Shape) AS ymin, ST_XMax(Shape) AS xmax, ST_YMax(Shape) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-fire/calfire-2025/firep.parquet') WHERE _cng_fid = TRY_CAST('{{ID}}' AS BIGINT)",
+        "cells": "SELECT DISTINCT h0, h8, h10 FROM read_parquet('s3://public-fire/calfire-2025/firep/hex/h0=*/data_0.parquet') WHERE _cng_fid = TRY_CAST('{{ID}}' AS BIGINT)",
+        "boundary": {
+          "url": "https://s3-west.nrp-nautilus.io/public-fire/calfire-2025/firep.pmtiles",
+          "source_layer": "firep",
+          "id_prop": "_cng_fid",
+          "name_prop": "FIRE_NAME",
+          "filter": [
+            "==",
+            [
+              "get",
+              "STATE"
+            ],
+            "CA"
+          ]
+        },
+        "hint": "Search the CAL FIRE perimeters (1878–2025) by fire or complex name, or click a perimeter on the map. A fire's report ignores the year window."
+      },
+      {
+        "id": "species",
+        "label": "Species",
+        "singular": "Species",
+        "plural": "Species of Greatest Conservation Need",
+        "pick": [
+          "search"
+        ],
+        "search": "SELECT SWAP_Scientific AS id, SWAP_Common AS name, concat_ws(' · ', SWAP_Scientific, TaxGroup, NULLIF(ListingStatus, 'No listing status')) AS label, ST_XMin(geom) AS xmin, ST_YMin(geom) AS ymin, ST_XMax(geom) AS xmax, ST_YMax(geom) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-swap/california/swap-2025/sgcn-ranges.parquet') WHERE Range <> 'No Range' AND (SWAP_Common ILIKE '%{{QUERY}}%' OR SWAP_Scientific ILIKE '%{{QUERY}}%') ORDER BY length(SWAP_Common) LIMIT 12",
+        "lookup": "SELECT SWAP_Scientific AS id, SWAP_Common AS name, concat_ws(' · ', SWAP_Scientific, TaxGroup, NULLIF(ListingStatus, 'No listing status')) AS label, ST_XMin(geom) AS xmin, ST_YMin(geom) AS ymin, ST_XMax(geom) AS xmax, ST_YMax(geom) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-swap/california/swap-2025/sgcn-ranges.parquet') WHERE SWAP_Scientific = '{{ID}}' LIMIT 1",
+        "cells": "SELECT DISTINCT h0, h8, h10 FROM read_parquet('s3://public-swap/california/swap-2025/sgcn-ranges/hex/h0=*/data_0.parquet') WHERE SWAP_Scientific = '{{ID}}'",
+        "hint": "Search the 2025 State Wildlife Action Plan's Species of Greatest Conservation Need by common or scientific name. The report covers fires within the species' range."
+      },
+      {
+        "id": "county",
+        "label": "Counties",
+        "singular": "County",
+        "plural": "California counties",
+        "pick": [
+          "list",
+          "map"
+        ],
+        "list": "SELECT GEOID AS id, NAMELSAD AS name, ST_XMin(geom) AS xmin, ST_YMin(geom) AS ymin, ST_XMax(geom) AS xmax, ST_YMax(geom) AS ymax FROM read_parquet('s3://public-census/census-2024/county.parquet') WHERE STATEFP = '06' ORDER BY NAME",
+        "cells": "SELECT DISTINCT h0, h8, h10 FROM read_parquet('s3://public-census/census-2024/tract/hex/h0=*/data_0.parquet') WHERE STATEFP = '06' AND GEOID LIKE '{{ID}}%'",
+        "boundary": {
+          "url": "https://s3-west.nrp-nautilus.io/public-census/census-2024/county.pmtiles",
+          "source_layer": "county",
+          "id_prop": "GEOID",
+          "name_prop": "NAMELSAD",
+          "filter": [
+            "==",
+            [
+              "get",
+              "STATEFP"
+            ],
+            "06"
+          ]
+        }
+      },
+      {
+        "id": "area",
+        "label": "Your area",
+        "singular": "Area",
+        "pick": [
+          "draw",
+          "upload"
+        ]
+      }
+    ]
+  },
+  "references": [
+    {
+      "id": "state",
+      "label": "California",
+      "subject": "region",
+      "when": {
+        "kind": [
+          "county",
+          "species",
+          "area"
+        ]
+      }
+    }
+  ],
+  "report": {
+    "section_menu": true,
+    "lazy": true,
+    "title": [
+      {
+        "when": {
+          "kind": "fire"
+        },
+        "text": "The {subject} fire"
+      },
+      {
+        "when": {
+          "kind": "region"
+        },
+        "text": "California wildfire, {years}"
+      },
+      {
+        "text": "Wildfire in {subject}, {years}"
+      }
+    ],
+    "byline": "Boettiger Lab, UC Berkeley",
+    "citation": "Boettiger Lab. {app}: {title}. Report generated {date}. {url}"
+  },
+  "sections": [
+    {
+      "id": "fires",
+      "label": "Fires",
+      "color": "#b4441c",
+      "in_menu": false,
+      "blurb": "The fires counted here: every California fire in the year window whose perimeter falls in the subject, or one fire.",
+      "method": "Perimeters are CAL FIRE FRAP's historic fire perimeters (1878–2025), indexed to H3 resolution-10 cells (about 3.7 acres). Burned acres count each cell once, however many fires burned it; reburned acres are cells inside two or more perimeters in the window. Overlapping perimeters of one complex count as reburn, so the reburn figure is an upper bound.",
+      "queries": {
+        "summary": {
+          "file": "sql/fires/summary.sql"
+        },
+        "by_year": {
+          "file": "sql/fires/by_year.sql"
+        },
+        "largest": {
+          "file": "sql/fires/largest.sql"
+        },
+        "cause": {
+          "file": "sql/fires/cause.sql"
+        },
+        "detail": {
+          "file": "sql/fires/detail.sql"
+        }
+      },
+      "cards": [
+        {
+          "type": "text",
+          "query": "detail",
+          "when": {
+            "kind": "fire"
+          },
+          "html": "<p><b>{fire}</b> ({year}) burned <b>{acres} acres</b>. Reported {alarm}, contained {contained}. Cause: {cause}. Agency: {agency}. Complex: {complex}.</p>"
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "n_fires",
+          "label": "Fires",
+          "format": "int",
+          "when": {
+            "kind": [
+              "region",
+              "county",
+              "species",
+              "area"
+            ]
+          }
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "burned_acres",
+          "label": "Burned",
+          "format": "acres",
+          "area_template": "in {}"
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "frac_reburned",
+          "label": "Burned more than once",
+          "format": "pct",
+          "detail_field": "reburned_acres",
+          "detail_format": "acres",
+          "when": {
+            "kind": [
+              "region",
+              "county",
+              "species",
+              "area"
+            ]
+          }
+        },
+        {
+          "type": "bar",
+          "query": "by_year",
+          "title": "Acres burned by year",
+          "category": "year",
+          "sort": false,
+          "series": [
+            {
+              "field": "acres",
+              "label": "Acres",
+              "color": "#b4441c"
+            }
+          ],
+          "format": "acres",
+          "when": {
+            "kind": [
+              "region",
+              "county",
+              "species",
+              "area"
+            ]
+          }
+        },
+        {
+          "type": "bar",
+          "query": "cause",
+          "title": "Acres burned by cause",
+          "category": "cause",
+          "series": [
+            {
+              "field": "acres",
+              "label": "Acres",
+              "color": "#8d6e63"
+            }
+          ],
+          "format": "acres",
+          "when": {
+            "kind": [
+              "region",
+              "county",
+              "species",
+              "area"
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "query": "largest",
+          "title": "Largest fires",
+          "when": {
+            "kind": [
+              "region",
+              "county",
+              "species",
+              "area"
+            ]
+          },
+          "columns": [
+            {
+              "field": "fire",
+              "label": "Fire"
+            },
+            {
+              "field": "year",
+              "label": "Year"
+            },
+            {
+              "field": "cause",
+              "label": "Cause"
+            },
+            {
+              "field": "acres_inside",
+              "label": "Acres here",
+              "format": "acres"
+            },
+            {
+              "field": "fire_acres",
+              "label": "Fire's acres",
+              "format": "acres"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "severity",
+      "label": "Burn severity",
+      "color": "#7f1d1d",
+      "blurb": "How severely the ground burned, from Monitoring Trends in Burn Severity (MTBS), in the year each fire burned it.",
+      "method": "MTBS thematic burn severity (1984–2024), as the share of each resolution-10 cell in each class, joined to each burned cell in the year of its fire. MTBS maps fires of 1,000 acres or more in the West, so smaller fires are unmapped; 'Mapped by MTBS' gives the share of the burned ground with a severity class. Shares by class are of the mapped ground in classes 1–4.",
+      "queries": {
+        "severity": {
+          "file": "sql/severity/severity.sql"
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "severity",
+          "field": "frac_high",
+          "label": "High severity",
+          "format": "pct",
+          "detail_field": "high_acres",
+          "detail_format": "acres",
+          "detail_template": "{} of mapped ground"
+        },
+        {
+          "type": "number",
+          "query": "severity",
+          "field": "frac_mapped",
+          "label": "Mapped by MTBS",
+          "format": "pct"
+        },
+        {
+          "type": "bar",
+          "query": "severity",
+          "title": "Burned ground by severity class",
+          "category": "class",
+          "sort": false,
+          "series": [
+            {
+              "field": "acres",
+              "label": "Acres",
+              "color": "#7f1d1d"
+            }
+          ],
+          "format": "acres"
+        }
+      ]
+    },
+    {
+      "id": "habitat",
+      "label": "Habitats burned",
+      "color": "#2e7d32",
+      "blurb": "Which of California's 60-odd CWHR wildlife-habitat types the fires burned.",
+      "method": "California Wildlife Habitat Relationships (CWHR) habitat types, as exact areal fractions of each resolution-10 cell, summed over the burned cells. Every cell counts once, however many fires burned it in the window.",
+      "queries": {
+        "cwhr": {
+          "file": "sql/habitat/cwhr.sql"
+        }
+      },
+      "cards": [
+        {
+          "type": "bar",
+          "query": "cwhr",
+          "title": "Habitat types burned",
+          "category": "habitat",
+          "limit": 15,
+          "series": [
+            {
+              "field": "acres",
+              "label": "Acres",
+              "color": "#2e7d32"
+            }
+          ],
+          "format": "acres",
+          "label_width": 190
+        },
+        {
+          "type": "table",
+          "query": "cwhr",
+          "title": "Every habitat type burned",
+          "columns": [
+            {
+              "field": "habitat",
+              "label": "Habitat type"
+            },
+            {
+              "field": "acres",
+              "label": "Acres burned",
+              "format": "acres"
+            },
+            {
+              "field": "frac_of_burned",
+              "label": "Share of burned ground",
+              "format": "pct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "species",
+      "label": "Species of Greatest Conservation Need",
+      "color": "#6a1b9a",
+      "blurb": "Species in the 2025 State Wildlife Action Plan whose ranges the fires reached: how much of each range burned, and how much of it is protected.",
+      "method": "Ranges are CDFW's SWAP 2025 range maps, indexed at resolution 10 (small ranges) or 8 (large ranges); 183 species with no range map are left out. A range's burned share is the area of burned resolution-10 cells inside it, rolled up to resolution 8 for large ranges, so it is an area share, not a count of cells touched. Protection is the 2025 30x30 Conserved Areas inventory: 'In 30x30' is the whole range's share in GAP 1–2, and 'Burned, unprotected' is the share of the range's burned ground outside GAP 1–2. A range map is where a species may occur, not where it was found, so 'burned' means habitat within the range burned, not that the species did.",
+      "queries": {
+        "sgcn": {
+          "file": "sql/species/sgcn.sql"
+        },
+        "by_taxon": {
+          "file": "sql/species/by_taxon.sql"
+        },
+        "counts": {
+          "file": "sql/species/counts.sql"
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "counts",
+          "field": "n_touched",
+          "label": "SGCN ranges reached by fire",
+          "format": "int"
+        },
+        {
+          "type": "number",
+          "query": "counts",
+          "field": "n_10pct",
+          "label": "With 10% or more of range burned",
+          "format": "int"
+        },
+        {
+          "type": "number",
+          "query": "counts",
+          "field": "n_listed_10pct",
+          "label": "Listed species with 10% or more burned",
+          "format": "int"
+        },
+        {
+          "type": "bar",
+          "query": "by_taxon",
+          "title": "Species reached by fire, by group",
+          "category": "taxon",
+          "series": [
+            {
+              "field": "n_touched",
+              "label": "Range reached",
+              "color": "#ce93d8"
+            },
+            {
+              "field": "n_10pct",
+              "label": "10% or more burned",
+              "color": "#6a1b9a"
+            }
+          ],
+          "format": "int"
+        },
+        {
+          "type": "table",
+          "query": "sgcn",
+          "title": "Species by share of range burned",
+          "columns": [
+            {
+              "field": "common",
+              "label": "Species"
+            },
+            {
+              "field": "taxon",
+              "label": "Group"
+            },
+            {
+              "field": "listing",
+              "label": "Listing"
+            },
+            {
+              "field": "frac_range_burned",
+              "label": "Range burned",
+              "format": "pct"
+            },
+            {
+              "field": "burned_acres",
+              "label": "Acres burned",
+              "format": "acres"
+            },
+            {
+              "field": "frac_range_gap12",
+              "label": "Range in 30x30",
+              "format": "pct"
+            },
+            {
+              "field": "frac_burned_unprotected",
+              "label": "Burned, unprotected",
+              "format": "pct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "range",
+      "label": "Species range",
+      "color": "#4a148c",
+      "when": {
+        "kind": "species"
+      },
+      "blurb": "The species' whole range: how much is protected and how much has burned since 1950, whatever the year window.",
+      "method": "The range as in the section above. 'Burned since' counts ground inside any California perimeter from that year on, once however often it burned. Decades sum each year's burned ground, so ground burned in two years counts in both.",
+      "queries": {
+        "summary": {
+          "file": "sql/range/summary.sql"
+        },
+        "history": {
+          "file": "sql/range/history.sql"
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "range_acres",
+          "label": "Range",
+          "format": "acres"
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "frac_gap12",
+          "label": "In 30x30 Conservation Areas",
+          "format": "pct"
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "frac_burned_since_1950",
+          "label": "Burned since 1950",
+          "format": "pct"
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "frac_burned_since_2015",
+          "label": "Burned since 2015",
+          "format": "pct"
+        },
+        {
+          "type": "bar",
+          "query": "history",
+          "title": "Acres of range burned by decade",
+          "category": "decade",
+          "sort": false,
+          "series": [
+            {
+              "field": "acres",
+              "label": "Acres",
+              "color": "#4a148c"
+            }
+          ],
+          "format": "acres"
+        }
+      ]
+    },
+    {
+      "id": "protection",
+      "label": "Conserved land",
+      "color": "#1b6e3a",
+      "blurb": "How much of the burned ground lies in 30x30 Conservation Areas, on other conserved or public land, or on non-conserved land.",
+      "method": "The 2025 30x30 Conserved Areas inventory's GAP shares for each resolution-10 cell (the proportional estimate the 2025 Biodiversity Assessment uses), weighted by burned area.",
+      "queries": {
+        "gap": {
+          "file": "sql/protection/gap.sql"
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "gap",
+          "field": "frac_gap12",
+          "label": "In 30x30 Conservation Areas (GAP 1–2)",
+          "format": "pct",
+          "detail_field": "gap12_acres",
+          "detail_format": "acres"
+        },
+        {
+          "type": "number",
+          "query": "gap",
+          "field": "frac_gap34",
+          "label": "Other conserved or public (GAP 3–4)",
+          "format": "pct",
+          "detail_field": "gap34_acres",
+          "detail_format": "acres"
+        },
+        {
+          "type": "number",
+          "query": "gap",
+          "field": "frac_none",
+          "label": "Non-conserved",
+          "format": "pct",
+          "detail_field": "none_acres",
+          "detail_format": "acres"
+        }
+      ]
+    },
+    {
+      "id": "people",
+      "label": "Communities",
+      "color": "#1565c0",
+      "blurb": "The census tracts the fires burned into, with CalEnviroScreen 5.0's measure of pollution burden and vulnerability.",
+      "method": "CalEnviroScreen 5.0 tracts (2020 Census) indexed at resolution 10. Population is the whole population of each tract the burned ground touches (2020–2024 ACS), not people inside perimeters. Disadvantaged tracts are those at or above the 75th CalEnviroScreen percentile. The CalEnviroScreen percentile is averaged over burned area.",
+      "queries": {
+        "ces": {
+          "file": "sql/people/ces.sql"
+        },
+        "tracts": {
+          "file": "sql/people/tracts.sql"
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "ces",
+          "field": "n_tracts",
+          "label": "Census tracts burned into",
+          "format": "int"
+        },
+        {
+          "type": "number",
+          "query": "ces",
+          "field": "pop_touched",
+          "label": "People in those tracts",
+          "format": "int"
+        },
+        {
+          "type": "number",
+          "query": "ces",
+          "field": "frac_burned_in_dac",
+          "label": "Burned ground in disadvantaged tracts",
+          "format": "pct"
+        },
+        {
+          "type": "table",
+          "query": "tracts",
+          "title": "Tracts with the most people and highest burden",
+          "columns": [
+            {
+              "field": "place",
+              "label": "Place"
+            },
+            {
+              "field": "population",
+              "label": "Population",
+              "format": "int"
+            },
+            {
+              "field": "ces_pctl",
+              "label": "CalEnviroScreen percentile",
+              "format": "pct"
+            },
+            {
+              "field": "burned_acres",
+              "label": "Acres burned",
+              "format": "acres"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "records",
+      "label": "Fire records",
+      "color": "#5d4037",
+      "blurb": "The same fires as other public wildfire products record them, all queried in place from the Commons.",
+      "method": "Events in each product whose footprint (MTBS, FIRED) or point of origin (FPA-FOD, ICS-209-PLUS) falls on the burned ground, in the years the counted fires burned. FIRED and ICS-209-PLUS are joined at resolution 8 (about 180 acres), the others at resolution 10. Each product covers different years, listed beside it.",
+      "queries": {
+        "products": {
+          "file": "sql/records/products.sql"
+        }
+      },
+      "cards": [
+        {
+          "type": "table",
+          "query": "products",
+          "title": "Wildfire products in the Commons",
+          "columns": [
+            {
+              "field": "product",
+              "label": "Product"
+            },
+            {
+              "field": "years",
+              "label": "Years"
+            },
+            {
+              "field": "records",
+              "label": "Records",
+              "format": "int"
+            },
+            {
+              "field": "what",
+              "label": "What it adds"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "collections": [
+    {
+      "collection_id": "calfire-2025-firep",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/calfire-2025/firep/stac-collection.json",
+      "assets": [
+        {
+          "id": "firep-pmtiles",
+          "display_name": "CAL FIRE perimeters (1878–2025)",
+          "group": "Fire",
+          "visible": true,
+          "tooltip_fields": [
+            "FIRE_NAME",
+            "YEAR_",
+            "GIS_ACRES",
+            "AGENCY",
+            "CAUSE"
+          ],
+          "control": {
+            "type": "slider",
+            "field": "YEAR_",
+            "label": "Fire year",
+            "min": 1950,
+            "max": 2025,
+            "step": 1,
+            "mode": "range",
+            "default": "2020,2025"
+          },
+          "default_filter": [
+            "==",
+            [
+              "get",
+              "STATE"
+            ],
+            "CA"
+          ]
+        }
+      ]
+    },
+    {
+      "collection_id": "mtbs-perimeters-1984-2024",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/mtbs-perimeters-1984-2024/stac-collection.json",
+      "assets": [
+        {
+          "id": "mtbs-perimeters-1984-2024-pmtiles",
+          "display_name": "MTBS perimeters (1984–2024)",
+          "group": "Fire",
+          "visible": false,
+          "tooltip_fields": [
+            "Incid_Name",
+            "Incid_Type",
+            "Ig_Date",
+            "BurnBndAc"
+          ]
+        }
+      ]
+    },
+    {
+      "collection_id": "fpa-fod-1992-2024",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/fpa-fod-1992-2024/stac-collection.json",
+      "assets": [
+        {
+          "id": "fpa-fod-1992-2024-pmtiles",
+          "display_name": "Ignitions, FPA-FOD (1992–2024)",
+          "group": "Fire",
+          "visible": false,
+          "tooltip_fields": [
+            "FIRE_NAME",
+            "FIRE_YEAR",
+            "NWCG_GENERAL_CAUSE",
+            "FIRE_SIZE"
+          ]
+        }
+      ]
+    },
+    {
+      "collection_id": "whp-2023-classified-conus",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/whp-2023-classified-conus/stac-collection.json",
+      "assets": [
+        {
+          "id": "whp-2023-classified-conus-cog",
+          "display_name": "Wildfire hazard potential (2023)",
+          "group": "Fire",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "collection_id": "cwhr",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-ca30x30/cwhr/stac-collection.json",
+      "assets": [
+        {
+          "id": "cwhr-cog",
+          "display_name": "Habitat Types (CWHR 60+ class)",
+          "group": "Habitat",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "collection_id": "swap-2025-sgcn-ranges",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-swap/california/swap-2025/sgcn-ranges/stac-collection.json",
+      "assets": [
+        {
+          "id": "sgcn-ranges-pmtiles",
+          "display_name": "SGCN Species Ranges",
+          "group": "Species",
+          "visible": false,
+          "tooltip_fields": [
+            "SWAP_Common",
+            "SWAP_Scientific",
+            "TaxGroup"
+          ]
+        }
+      ]
+    },
+    {
+      "collection_id": "ca30x30-conserved-areas-terrestrial-2025",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-ca30x30/conserved-areas-terrestrial-2025/stac-collection.json",
+      "assets": [
+        {
+          "id": "conserved-areas-terrestrial-2025-pmtiles",
+          "display_name": "Conserved Areas, Terrestrial (2025)",
+          "group": "Conserved land",
+          "visible": false,
+          "tooltip_fields": [
+            "UNIT_NAME",
+            "MNG_AGENCY",
+            "MNG_AG_LEV",
+            "reGAP",
+            "ACCESS_TYP",
+            "Acres"
+          ]
+        }
+      ]
+    },
+    {
+      "collection_id": "calenviroscreen-5-0",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-calenviroscreen/stac-collection.json",
+      "assets": [
+        {
+          "id": "ces5-pmtiles",
+          "display_name": "CalEnviroScreen 5.0",
+          "group": "Communities",
+          "visible": false,
+          "tooltip_fields": [
+            "tract",
+            "county",
+            "ZIP",
+            "CIscore",
+            "CIscoreP",
+            "Pollution_Pctl",
+            "PopCharPctl"
+          ]
+        }
+      ]
+    },
+    {
+      "collection_id": "census-2024-tract",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-census/census-2024/tract/stac-collection.json",
+      "assets": [
+        {
+          "id": "tract-pmtiles",
+          "display_name": "California Census Tracts",
+          "group": "Communities",
+          "visible": false,
+          "default_filter": [
+            "==",
+            [
+              "get",
+              "STATEFP"
+            ],
+            "06"
+          ],
+          "tooltip_fields": [
+            "NAMELSAD",
+            "GEOID",
+            "TRACTCE",
+            "COUNTYFP"
+          ]
+        }
+      ]
+    },
+    {
+      "collection_id": "census-2024-county",
+      "preload": true,
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-census/census-2024/county/stac-collection.json",
+      "assets": [
+        {
+          "id": "county-pmtiles",
+          "alias": "census-county-pmtiles",
+          "display_name": "California Counties",
+          "group": "Boundaries",
+          "visible": false,
+          "default_filter": [
+            "==",
+            [
+              "get",
+              "STATEFP"
+            ],
+            "06"
+          ],
+          "tooltip_fields": [
+            "NAMELSAD",
+            "NAME",
+            "GEOID"
+          ]
+        }
+      ]
+    }
+  ]
+}

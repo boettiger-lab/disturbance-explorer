@@ -1,0 +1,138 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: disturbance-explorer
+  namespace: biodiversity
+  labels:
+    app: disturbance-explorer
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: disturbance-explorer
+  template:
+    metadata:
+      labels:
+        app: disturbance-explorer
+    spec:
+      initContainers:
+      - name: git-clone
+        image: alpine/git:2.52.0
+        command:
+        - sh
+        - -c
+        - |
+          git clone --depth 1 https://github.com/boettiger-lab/disturbance-explorer.git /tmp/repo
+          cp /tmp/repo/index.html /tmp/repo/layers-input.json /tmp/repo/system-prompt.md /usr/share/nginx/html/
+          cp -r /tmp/repo/sql /usr/share/nginx/html/
+          # The shared nginx snippets (glen-ops#340): glen-template's nginx-v2, fetched
+          # by commit, since anyone who can push to glen-template can move a tag (glen-ops#365).
+          git init -q /tmp/glen
+          git -C /tmp/glen fetch -q --depth 1 https://github.com/SchmidtDSE/glen-template.git 2d037e82e8662e138a08b78df35e8b78373ac0dc  # nginx-v2
+          git -C /tmp/glen checkout -q FETCH_HEAD
+          cp /tmp/glen/nginx/* /glen-nginx/
+        volumeMounts:
+        - name: website-content
+          mountPath: /usr/share/nginx/html
+        - name: glen-nginx
+          mountPath: /glen-nginx
+      containers:
+      - name: nginx
+        image: nginx:1.31.9-alpine
+        ports:
+        - containerPort: 80
+        env:
+        - name: TMPDIR
+          value: "/tmp"
+        # Per-app values for the shared nginx snippets (glen-template nginx/render.sh).
+        - name: GLEN_APP
+          value: "disturbance-explorer"
+        - name: LLM_UPSTREAM
+          value: "http://open-llm-proxy.biodiversity.svc.cluster.local:8002"
+        - name: MCP_UPSTREAM
+          value: "http://mcp-server-duckdb.biodiversity.svc.cluster.local:8000"
+        - name: MCP_HOST
+          value: "duckdb-mcp.nrp-nautilus.io"
+        - name: MCP_TILES_SOURCE
+          value: "https://duckdb-mcp.nrp-nautilus.io/tiles/"
+        - name: APP_NGINX_VARS
+          value: '${SDM_AUTH_TOKEN}'
+        # Same-origin MCP path: nginx proxies it to the shared server and
+        # attaches the bearer token, so the browser never holds the token
+        # (geo-query#453). Absolute, because GLEN does new URL(mcp_url).
+        - name: MCP_SERVER_URL
+          value: "https://disturbance.nrp-nautilus.io/api/mcp"
+        - name: MCP_AUTH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: duckdb-mcp-auth
+              key: MCP_AUTH_TOKEN
+        # This app's key in the hexsdm server's token Secret; nginx attaches it
+        # on /api/sdm.
+        - name: SDM_AUTH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: sdm-mcp-tokens
+              key: disturbance-explorer
+              optional: true
+        - name: LLM_ENDPOINT
+          value: "https://open-llm-proxy.nrp-nautilus.io/v1"
+        - name: PROXY_KEY
+          valueFrom:
+            secretKeyRef:
+              name: open-llm-proxy-app-keys
+              key: disturbance-explorer
+              optional: true
+        # Renders the shared snippets and this app's server block, writes
+        # config.json, and starts nginx.
+        command: ["sh", "/glen-nginx/render.sh"]
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "256Mi"
+        volumeMounts:
+        - name: website-content
+          mountPath: /usr/share/nginx/html
+        - name: nginx-template
+          mountPath: /nginx-template
+          readOnly: true
+        - name: nginx-conf-d
+          mountPath: /etc/nginx/conf.d
+        - name: glen-nginx
+          mountPath: /glen-nginx
+          readOnly: true
+        - name: config-template
+          mountPath: /config
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 80
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 10
+      volumes:
+      - name: website-content
+        emptyDir: {}
+      - name: config-template
+        configMap:
+          name: disturbance-explorer-config
+      - name: nginx-template
+        configMap:
+          name: disturbance-explorer-nginx
+      - name: nginx-conf-d
+        emptyDir: {}
+      - name: glen-nginx
+        emptyDir: {}
