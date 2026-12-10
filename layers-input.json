@@ -59,7 +59,7 @@
   },
   "plugins": [
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@63ce5fec4b3feca24e9909506d24da2fece85613/core/plugins/mcp.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/mcp.js",
       "options": {
         "servers": [
           {
@@ -73,14 +73,14 @@
         ]
       }
     },
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@63ce5fec4b3feca24e9909506d24da2fece85613/core/plugins/hex.js",
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@63ce5fec4b3feca24e9909506d24da2fece85613/core/plugins/draw.js",
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/hex.js",
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/draw.js",
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@63ce5fec4b3feca24e9909506d24da2fece85613/core/plugins/uploads.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/uploads.js",
       "options": {}
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@63ce5fec4b3feca24e9909506d24da2fece85613/core/plugins/controls.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/controls.js",
       "options": {
         "controls": [
           {
@@ -176,7 +176,7 @@
       }
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@63ce5fec4b3feca24e9909506d24da2fece85613/core/plugins/sdm.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/sdm.js",
       "options": {
         "label": "Species models",
         "methods_url": "https://schmidtdse.github.io/hexsdm/",
@@ -196,7 +196,7 @@
       }
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@63ce5fec4b3feca24e9909506d24da2fece85613/core/plugins/geolocate.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/geolocate.js",
       "options": {
         "button": true,
         "agent_tool": false
@@ -232,8 +232,6 @@
           "search",
           "map"
         ],
-        "search": "SELECT _cng_fid AS id, FIRE_NAME AS name, printf('%d · %,.0f acres', YEAR_, GIS_ACRES) AS label, ST_XMin(Shape) AS xmin, ST_YMin(Shape) AS ymin, ST_XMax(Shape) AS xmax, ST_YMax(Shape) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-fire/calfire-2025/firep.parquet') WHERE STATE = 'CA' AND (FIRE_NAME ILIKE '%{{QUERY}}%' OR COMPLEX_NAME ILIKE '%{{QUERY}}%') ORDER BY GIS_ACRES DESC LIMIT 12",
-        "lookup": "SELECT _cng_fid AS id, FIRE_NAME AS name, printf('%d · %,.0f acres', YEAR_, GIS_ACRES) AS label, ST_XMin(Shape) AS xmin, ST_YMin(Shape) AS ymin, ST_XMax(Shape) AS xmax, ST_YMax(Shape) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-fire/calfire-2025/firep.parquet') WHERE _cng_fid = TRY_CAST('{{ID}}' AS BIGINT)",
         "cells": "SELECT DISTINCT h0, h8, h10 FROM read_parquet('s3://public-fire/calfire-2025/firep/hex/h0=*/data_0.parquet') WHERE _cng_fid = TRY_CAST('{{ID}}' AS BIGINT)",
         "boundary": {
           "url": "https://s3-west.nrp-nautilus.io/public-fire/calfire-2025/firep.pmtiles",
@@ -249,7 +247,8 @@
             "CA"
           ]
         },
-        "hint": "Search the CAL FIRE perimeters (1878–2025) by fire or complex name, or click a perimeter on the map. A fire's report ignores the year window."
+        "hint": "Type a fire's name to find it among the CAL FIRE perimeters (1878–2025), or click a perimeter on the map. A fire's report ignores the year window.",
+        "list": "SELECT CAST(_cng_fid AS VARCHAR) AS id, COALESCE(NULLIF(array_to_string(list_transform(string_split(lower(trim(FIRE_NAME)), ' '), w -> upper(w[1]) || w[2:]), ' '), ''), 'Unnamed') || ' (' || YEAR_ || ')' AS name, round(ST_XMin(Shape), 4) AS xmin, round(ST_YMin(Shape), 4) AS ymin, round(ST_XMax(Shape), 4) AS xmax, round(ST_YMax(Shape), 4) AS ymax FROM read_parquet('https://s3-west.nrp-nautilus.io/public-fire/calfire-2025/firep.parquet') WHERE STATE = 'CA' ORDER BY YEAR_ DESC, GIS_ACRES DESC"
       },
       {
         "id": "species",
@@ -323,7 +322,7 @@
         "when": {
           "kind": "fire"
         },
-        "text": "The {subject} fire"
+        "text": "{subject}"
       },
       {
         "when": {
@@ -715,28 +714,32 @@
           "query": "summary",
           "field": "range_acres",
           "label": "Range",
-          "format": "acres"
+          "format": "acres",
+          "references": false
         },
         {
           "type": "number",
           "query": "summary",
           "field": "frac_gap12",
           "label": "In 30x30 Conservation Areas",
-          "format": "pct"
+          "format": "pct",
+          "references": false
         },
         {
           "type": "number",
           "query": "summary",
           "field": "frac_burned_since_1950",
           "label": "Burned since 1950",
-          "format": "pct"
+          "format": "pct",
+          "references": false
         },
         {
           "type": "number",
           "query": "summary",
           "field": "frac_burned_since_2015",
           "label": "Burned since 2015",
-          "format": "pct"
+          "format": "pct",
+          "references": false
         },
         {
           "type": "bar",
@@ -751,7 +754,8 @@
               "color": "#4a148c"
             }
           ],
-          "format": "acres"
+          "format": "acres",
+          "references": false
         }
       ]
     },
@@ -849,7 +853,7 @@
             {
               "field": "ces_pctl",
               "label": "CalEnviroScreen percentile",
-              "format": "pct"
+              "format": "int"
             },
             {
               "field": "burned_acres",
