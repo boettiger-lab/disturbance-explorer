@@ -1,0 +1,88 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: open-mobi-ca
+  namespace: biodiversity
+  labels: {app: open-mobi-ca}
+spec:
+  completionMode: Indexed
+  completions: 304
+  parallelism: 10
+  backoffLimitPerIndex: 2
+  maxFailedIndexes: 40
+  podFailurePolicy:
+    rules:
+      - action: Ignore
+        onPodConditions: [{type: DisruptionTarget}]
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: open-mobi-ca}
+    spec:
+      restartPolicy: Never
+      priorityClassName: opportunistic
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: topology.kubernetes.io/region, operator: In, values: ["us-west"]}
+      containers:
+        - name: fit
+          image: ghcr.io/schmidtdse/hexsdm:7ba333c730c2c0dbb784491e5bb46ed559e78ece@sha256:8da4514fef758ac21a6893e923d81139982c6d579e7642c09e9e7f1fac516c05
+          command: ["python", "-c"]
+          args:
+            - |
+              """Fit one species of the open MoBI replication (California), for an Indexed Job.
+
+              Reads SPECIES (a JSON list of [scientific name, taxonomic group]) and
+              JOB_COMPLETION_INDEX, fits hexsdm over California at H3 resolution 8 with a
+              10th-percentile training-presence threshold (MoBI's most common rule), and
+              writes a status file next to the run under s3://public-output/sdm/open-mobi-ca/.
+              A fit that fails for lack of data still exits 0, so it is recorded, not retried.
+              """
+              import json, os, time
+
+              from hexsdm import outputs, pipeline
+
+              SPEC = {"domain": {"type": "region", "region": "US-CA"}, "resolution": 8,
+                      "threshold": "p10", "background": {"bias": "target_group"}}
+
+              species = json.loads(os.environ["SPECIES"])
+              i = int(os.environ["JOB_COMPLETION_INDEX"])
+              name, group = species[i]
+              spec = {"occurrences": {"gbif": {"species": name}}, **SPEC}
+              rid = pipeline.run_id(pipeline.normalize(spec))
+              status = {"index": i, "species": name, "group": group, "run_id": rid, "spec": spec}
+              t0 = time.time()
+              try:
+                  s = pipeline.run(spec, log=lambda m: print(m, flush=True))
+                  status |= {"status": "done", "occurrences": s.get("occurrences"), "cv_metrics": s.get("cv_metrics"),
+                             "threshold": s.get("threshold"), "suitable_area_km2": s.get("suitable_area_km2"),
+                             "background_bias": s.get("background_bias"), "final_model": s.get("final_model")}
+              except Exception as e:  # recorded; most are too few records
+                  status |= {"status": "failed", "error": str(e)[:2000]}
+              status["seconds"] = round(time.time() - t0, 1)
+              outputs.store(f"open-mobi-ca/status/{i:03d}.json", json.dumps(status, default=str), "application/json")
+              print(json.dumps({k: status[k] for k in ("index", "species", "status", "run_id", "seconds")}), flush=True)
+          env:
+            - {name: SPECIES, value: "[[\"Ammospermophilus nelsoni\", \"Mammals\"], [\"Dipodomys ingens\", \"Mammals\"], [\"Dipodomys stephensi\", \"Mammals\"], [\"Perognathus inornatus\", \"Mammals\"], [\"Reithrodontomys raviventris\", \"Mammals\"], [\"Xerospermophilus mohavensis\", \"Mammals\"], [\"Agelaius tricolor\", \"Birds\"], [\"Aphelocoma insularis\", \"Birds\"], [\"Gymnogyps californianus\", \"Birds\"], [\"Rallus obsoletus\", \"Birds\"], [\"Thalasseus elegans\", \"Birds\"], [\"Gopherus agassizii\", \"Reptiles\"], [\"Anniella alexanderae\", \"Reptiles\"], [\"Anniella campi\", \"Reptiles\"], [\"Anniella grinnelli\", \"Reptiles\"], [\"Gambelia sila\", \"Reptiles\"], [\"Thamnophis gigas\", \"Reptiles\"], [\"Xantusia gracilis\", \"Reptiles\"], [\"Xantusia sierrae\", \"Reptiles\"], [\"Ambystoma californiense\", \"Amphibians\"], [\"Anaxyrus californicus\", \"Amphibians\"], [\"Anaxyrus canorus\", \"Amphibians\"], [\"Anaxyrus exsul\", \"Amphibians\"], [\"Batrachoseps incognitus\", \"Amphibians\"], [\"Batrachoseps minor\", \"Amphibians\"], [\"Batrachoseps relictus\", \"Amphibians\"], [\"Batrachoseps simatus\", \"Amphibians\"], [\"Batrachoseps stebbinsi\", \"Amphibians\"], [\"Hydromantes brunus\", \"Amphibians\"], [\"Plethodon asupak\", \"Amphibians\"], [\"Rana draytonii\", \"Amphibians\"], [\"Rana muscosa\", \"Amphibians\"], [\"Rana pretiosa\", \"Amphibians\"], [\"Rana sierrae\", \"Amphibians\"], [\"Taricha rivularis\", \"Amphibians\"], [\"Archoplites interruptus\", \"Fishes\"], [\"Catostomus microps\", \"Fishes\"], [\"Chasmistes brevirostris\", \"Fishes\"], [\"Cottus asperrimus\", \"Fishes\"], [\"Cyprinodon macularius\", \"Fishes\"], [\"Cyprinodon nevadensis\", \"Fishes\"], [\"Cyprinodon radiosus\", \"Fishes\"], [\"Cyprinodon salinus\", \"Fishes\"], [\"Deltistes luxatus\", \"Fishes\"], [\"Eucyclogobius newberryi\", \"Fishes\"], [\"Gila orcuttii\", \"Fishes\"], [\"Hypomesus transpacificus\", \"Fishes\"], [\"Ptychocheilus lucius\", \"Fishes\"], [\"Xyrauchen texanus\", \"Fishes\"], [\"Pacifastacus fortis\", \"Freshwater Invertebrates\"], [\"Bombus caliginosus\", \"Pollinators\"], [\"Bombus crotchii\", \"Pollinators\"], [\"Bombus suckleyi\", \"Pollinators\"], [\"Hesperia miriamae\", \"Pollinators\"], [\"Hesperopsis gracielae\", \"Pollinators\"], [\"Lycaena hermes\", \"Pollinators\"], [\"Plebulina emigdionis\", \"Pollinators\"], [\"Polites mardon\", \"Pollinators\"], [\"Speyeria adiaste\", \"Pollinators\"], [\"Abronia alpina\", \"Plants\"], [\"Acanthomintha duttonii\", \"Plants\"], [\"Acanthomintha ilicifolia\", \"Plants\"], [\"Agrostis lacuna-vernalis\", \"Plants\"], [\"Allium munzii\", \"Plants\"], [\"Ambrosia pumila\", \"Plants\"], [\"Amsinckia grandiflora\", \"Plants\"], [\"Ancistrocarphus keilii\", \"Plants\"], [\"Arabis mcdonaldiana\", \"Plants\"], [\"Arctostaphylos confertiflora\", \"Plants\"], [\"Arctostaphylos densiflora\", \"Plants\"], [\"Arctostaphylos imbricata\", \"Plants\"], [\"Arctostaphylos morroensis\", \"Plants\"], [\"Arctostaphylos myrtifolia\", \"Plants\"], [\"Arctostaphylos ohloneana\", \"Plants\"], [\"Arctostaphylos pacifica\", \"Plants\"], [\"Arctostaphylos pajaroensis\", \"Plants\"], [\"Arctostaphylos pallida\", \"Plants\"], [\"Arctostaphylos purissima\", \"Plants\"], [\"Arctostaphylos rainbowensis\", \"Plants\"], [\"Arctostaphylos rudis\", \"Plants\"], [\"Arenaria paludicola\", \"Plants\"], [\"Astragalus agnicidus\", \"Plants\"], [\"Astragalus albens\", \"Plants\"], [\"Astragalus brauntonii\", \"Plants\"], [\"Astragalus deanei\", \"Plants\"], [\"Astragalus jaegerianus\", \"Plants\"], [\"Astragalus johannis-howellii\", \"Plants\"], [\"Astragalus monoensis\", \"Plants\"], [\"Astragalus tricarinatus\", \"Plants\"], [\"Atriplex minuscula\", \"Plants\"], [\"Atriplex parishii\", \"Plants\"], [\"Baccharis malibuensis\", \"Plants\"], [\"Baccharis vanessae\", \"Plants\"], [\"Berberis nevinii\", \"Plants\"], [\"Blennosperma bakeri\", \"Plants\"], [\"Bloomeria humilis\", \"Plants\"], [\"Boechera hoffmannii\", \"Plants\"], [\"Boechera shevockii\", \"Plants\"], [\"Brodiaea filifolia\", \"Plants\"], [\"Brodiaea insignis\", \"Plants\"], [\"Brodiaea matsonii\", \"Plants\"], [\"Brodiaea orcuttii\", \"Plants\"], [\"Brodiaea pallida\", \"Plants\"], [\"Calochortus dunnii\", \"Plants\"], [\"Calochortus excavatus\", \"Plants\"], [\"Calochortus persistens\", \"Plants\"], [\"Calochortus tiburonensis\", \"Plants\"], [\"Calystegia stebbinsii\", \"Plants\"], [\"Camissonia benitensis\", \"Plants\"], [\"Carpenteria californica\", \"Plants\"], [\"Castilleja cinerea\", \"Plants\"], [\"Castilleja grisea\", \"Plants\"], [\"Castilleja mollis\", \"Plants\"], [\"Ceanothus confusus\", \"Plants\"], [\"Ceanothus ferrisiae\", \"Plants\"], [\"Ceanothus hearstiorum\", \"Plants\"], [\"Ceanothus maritimus\", \"Plants\"], [\"Ceanothus masonii\", \"Plants\"], [\"Ceanothus ophiochilus\", \"Plants\"], [\"Ceanothus roderickii\", \"Plants\"], [\"Cercocarpus traskiae\", \"Plants\"], [\"Chorizanthe howellii\", \"Plants\"], [\"Chorizanthe orcuttiana\", \"Plants\"], [\"Chorizanthe valida\", \"Plants\"], [\"Cirsium crassicaule\", \"Plants\"], [\"Cirsium hydrophilum\", \"Plants\"], [\"Cirsium rhothophilum\", \"Plants\"], [\"Clarkia franciscana\", \"Plants\"], [\"Clarkia imbricata\", \"Plants\"], [\"Clarkia lingulata\", \"Plants\"], [\"Clarkia mosquinii\", \"Plants\"], [\"Clarkia springvillensis\", \"Plants\"], [\"Cordylanthus nidularius\", \"Plants\"], [\"Croton wigginsii\", \"Plants\"], [\"Cryptantha excavata\", \"Plants\"], [\"Cryptantha traskiae\", \"Plants\"], [\"Deinandra bacigalupii\", \"Plants\"], [\"Delphinium bakeri\", \"Plants\"], [\"Delphinium luteum\", \"Plants\"], [\"Dithyrea maritima\", \"Plants\"], [\"Dodecahema leptoceras\", \"Plants\"], [\"Draba asterophora\", \"Plants\"], [\"Dudleya brevifolia\", \"Plants\"], [\"Dudleya densiflora\", \"Plants\"], [\"Dudleya gnoma\", \"Plants\"], [\"Dudleya nesiotica\", \"Plants\"], [\"Dudleya stolonifera\", \"Plants\"], [\"Dudleya traskiae\", \"Plants\"], [\"Dudleya verityi\", \"Plants\"], [\"Eremogone ursina\", \"Plants\"], [\"Eriastrum ertterae\", \"Plants\"], [\"Eriastrum rosamondense\", \"Plants\"], [\"Ericameria fasciculata\", \"Plants\"], [\"Erigeron parishii\", \"Plants\"], [\"Eriodictyon altissimum\", \"Plants\"], [\"Eriodictyon capitatum\", \"Plants\"], [\"Eriogonum alpinum\", \"Plants\"], [\"Eriogonum butterworthianum\", \"Plants\"], [\"Eriogonum callistum\", \"Plants\"], [\"Eriogonum crocatum\", \"Plants\"], [\"Eriogonum kelloggii\", \"Plants\"], [\"Eriogonum truncatum\", \"Plants\"], [\"Eriogonum twisselmannii\", \"Plants\"], [\"Eriophyllum congdonii\", \"Plants\"], [\"Eriophyllum latilobum\", \"Plants\"], [\"Eryngium constancei\", \"Plants\"], [\"Eryngium racemosum\", \"Plants\"], [\"Erysimum menziesii\", \"Plants\"], [\"Erysimum teretifolium\", \"Plants\"], [\"Erythranthe hardhamiae\", \"Plants\"], [\"Erythranthe marmorata\", \"Plants\"], [\"Erythranthe percaulis\", \"Plants\"], [\"Erythranthe rhodopetra\", \"Plants\"], [\"Eschscholzia rhombipetala\", \"Plants\"], [\"Euphorbia jaegeri\", \"Plants\"], [\"Fremontodendron decumbens\", \"Plants\"], [\"Fremontodendron mexicanum\", \"Plants\"], [\"Fritillaria gentneri\", \"Plants\"], [\"Fritillaria striata\", \"Plants\"], [\"Galium buxifolium\", \"Plants\"], [\"Gilia yorkii\", \"Plants\"], [\"Gratiola heterosepala\", \"Plants\"], [\"Grindelia fraxinipratensis\", \"Plants\"], [\"Harmonia guggolziorum\", \"Plants\"], [\"Hazardia orcuttii\", \"Plants\"], [\"Helianthus inexpectatus\", \"Plants\"], [\"Hesperolinon congestum\", \"Plants\"], [\"Hesperolinon didymocarpum\", \"Plants\"], [\"Heterotheca monarchensis\", \"Plants\"], [\"Hoita strobilina\", \"Plants\"], [\"Holmgrenanthe petrophila\", \"Plants\"], [\"Holocarpha macradenia\", \"Plants\"], [\"Horkelia hendersonii\", \"Plants\"], [\"Horkelia wilderae\", \"Plants\"], [\"Isocoma arguta\", \"Plants\"], [\"Ivesia aperta\", \"Plants\"], [\"Ivesia callida\", \"Plants\"], [\"Ivesia webberi\", \"Plants\"], [\"Juncus digitatus\", \"Plants\"], [\"Juncus leiospermus\", \"Plants\"], [\"Lagophylla dichotoma\", \"Plants\"], [\"Lasthenia burkei\", \"Plants\"], [\"Lasthenia conjugens\", \"Plants\"], [\"Lathyrus biflorus\", \"Plants\"], [\"Layia carnosa\", \"Plants\"], [\"Layia discoidea\", \"Plants\"], [\"Layia heterotricha\", \"Plants\"], [\"Layia leucopappa\", \"Plants\"], [\"Legenere limosa\", \"Plants\"], [\"Lessingia germanorum\", \"Plants\"], [\"Lewisia congdonii\", \"Plants\"], [\"Lewisia serrata\", \"Plants\"], [\"Lilaeopsis masonii\", \"Plants\"], [\"Lilium maritimum\", \"Plants\"], [\"Lilium occidentale\", \"Plants\"], [\"Limnanthes bakeri\", \"Plants\"], [\"Limnanthes vinculans\", \"Plants\"], [\"Lithophragma maximum\", \"Plants\"], [\"Lomatium stebbinsii\", \"Plants\"], [\"Lupinus constancei\", \"Plants\"], [\"Lupinus nipomensis\", \"Plants\"], [\"Lupinus tidestromii\", \"Plants\"], [\"Madia radiata\", \"Plants\"], [\"Malacothamnus abbottii\", \"Plants\"], [\"Malacothamnus clementinus\", \"Plants\"], [\"Malacothrix indecora\", \"Plants\"], [\"Malacothrix junakii\", \"Plants\"], [\"Malacothrix squalida\", \"Plants\"], [\"Meconella oregana\", \"Plants\"], [\"Monardella viminea\", \"Plants\"], [\"Navarretia fossalis\", \"Plants\"], [\"Navarretia gowenii\", \"Plants\"], [\"Navarretia ojaiensis\", \"Plants\"], [\"Navarretia setiloba\", \"Plants\"], [\"Nemacladus twisselmannii\", \"Plants\"], [\"Neostapfia colusana\", \"Plants\"], [\"Neviusia cliftonii\", \"Plants\"], [\"Nitrophila mohavensis\", \"Plants\"], [\"Nolina interrata\", \"Plants\"], [\"Oenothera wolfii\", \"Plants\"], [\"Orcuttia californica\", \"Plants\"], [\"Orcuttia inaequalis\", \"Plants\"], [\"Orcuttia pilosa\", \"Plants\"], [\"Orcuttia tenuis\", \"Plants\"], [\"Orcuttia viscida\", \"Plants\"], [\"Orthocarpus pachystachyus\", \"Plants\"], [\"Packera ganderi\", \"Plants\"], [\"Packera layneae\", \"Plants\"], [\"Pedicularis dudleyi\", \"Plants\"], [\"Penstemon albomarginatus\", \"Plants\"], [\"Pentachaeta bellidiflora\", \"Plants\"], [\"Pentachaeta lyonii\", \"Plants\"], [\"Phacelia argentea\", \"Plants\"], [\"Phacelia cookei\", \"Plants\"], [\"Phacelia insularis\", \"Plants\"], [\"Phacelia parishii\", \"Plants\"], [\"Phacelia stellaris\", \"Plants\"], [\"Phlox hirsuta\", \"Plants\"], [\"Pinus radiata\", \"Plants\"], [\"Piperia yadonii\", \"Plants\"], [\"Plagiobothrys hystriculus\", \"Plants\"], [\"Plagiobothrys parishii\", \"Plants\"], [\"Plagiobothrys strictus\", \"Plants\"], [\"Pleuropogon hooverianus\", \"Plants\"], [\"Poa atropurpurea\", \"Plants\"], [\"Poa napensis\", \"Plants\"], [\"Pogogyne abramsii\", \"Plants\"], [\"Pogogyne clareana\", \"Plants\"], [\"Pogogyne nudiuscula\", \"Plants\"], [\"Polygonum hickmanii\", \"Plants\"], [\"Potentilla hickmanii\", \"Plants\"], [\"Pseudobahia bahiifolia\", \"Plants\"], [\"Pseudobahia peirsonii\", \"Plants\"], [\"Puccinellia howellii\", \"Plants\"], [\"Puccinellia parishii\", \"Plants\"], [\"Rhynchospora californica\", \"Plants\"], [\"Rorippa subumbellata\", \"Plants\"], [\"Sanicula maritima\", \"Plants\"], [\"Sanicula saxatilis\", \"Plants\"], [\"Sedella leiocarpa\", \"Plants\"], [\"Sibara filifolia\", \"Plants\"], [\"Sidalcea covillei\", \"Plants\"], [\"Sidalcea keckii\", \"Plants\"], [\"Sidalcea pedata\", \"Plants\"], [\"Sidalcea stipularis\", \"Plants\"], [\"Sisyrinchium hitchcockii\", \"Plants\"], [\"Streptanthus albidus\", \"Plants\"], [\"Streptanthus fenestratus\", \"Plants\"], [\"Stylocline masonii\", \"Plants\"], [\"Suaeda californica\", \"Plants\"], [\"Swallenia alexandrae\", \"Plants\"], [\"Taraxacum californicum\", \"Plants\"], [\"Thelypodium stenopetalum\", \"Plants\"], [\"Thermopsis macrophylla\", \"Plants\"], [\"Thysanocarpus conchuliferus\", \"Plants\"], [\"Trifolium amoenum\", \"Plants\"], [\"Trifolium buckwestiorum\", \"Plants\"], [\"Trifolium trichocalyx\", \"Plants\"], [\"Triteleia piutensis\", \"Plants\"], [\"Tropidocarpum capparideum\", \"Plants\"], [\"Tuctoria greenei\", \"Plants\"], [\"Tuctoria mucronata\", \"Plants\"], [\"Verbena californica\", \"Plants\"], [\"Verbesina dissita\", \"Plants\"]]"}
+            - {name: S3_DEFAULT_ENDPOINT, value: "rook-ceph-rgw-nautiluss3.rook"}
+            - {name: SDM_OUTPUT_DIR, value: "/data/sdm-output"}
+            - {name: SDM_OUTPUT_S3, value: "s3://public-output/sdm"}
+            - {name: SDM_DUCKDB_THREADS, value: "8"}
+            - {name: SDM_MODEL_THREADS, value: "8"}
+            - {name: OMP_NUM_THREADS, value: "8"}
+            - {name: OPENBLAS_NUM_THREADS, value: "4"}
+            - {name: DUCKDB_MEMORY_LIMIT, value: "14GB"}
+          resources:
+            requests: {cpu: "8", memory: 20Gi, ephemeral-storage: 20Gi}
+            limits: {cpu: "9", memory: 22Gi, ephemeral-storage: 24Gi}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: data, emptyDir: {}}
+        - {name: tmp, emptyDir: {}}
