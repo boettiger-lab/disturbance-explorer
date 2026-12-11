@@ -73,22 +73,7 @@
         ]
       }
     },
-    {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/hex.js",
-      "options": {
-        "layers": [
-          {
-            "layer_id": "sgcn-richness",
-            "display_name": "SGCN richness (ranges per cell)",
-            "sql": "SELECT h8, SWAP_Scientific FROM read_parquet('s3://public-swap/california/swap-2025/sgcn-ranges/hex/h0=*/data_0.parquet', hive_partitioning = true) WHERE Range <> 'No Range' GROUP BY h8, SWAP_Scientific",
-            "agg": "COUNT_DISTINCT",
-            "value_column": "SWAP_Scientific",
-            "palette": "viridis",
-            "opacity": 0.7
-          }
-        ]
-      }
-    },
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/hex.js",
     "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/draw.js",
     {
       "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/uploads.js",
@@ -223,14 +208,6 @@
       "options": {
         "button": true,
         "agent_tool": false
-      }
-    },
-    {
-      "url": "plugins/start-hidden.js",
-      "options": {
-        "layers": [
-          "hex-sgcn-richness"
-        ]
       }
     }
   ],
@@ -1317,6 +1294,60 @@
           "visible": false,
           "colormap": "magma",
           "rescale": "0,15"
+        }
+      ]
+    },
+    {
+      "collection_id": "swap-2025-sgcn-richness",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-swap/california/swap-2025/sgcn-richness/stac-collection.json",
+      "assets": [
+        {
+          "id": "sgcn-richness-pmtiles",
+          "display_name": "SGCN species richness (CDFW ranges)",
+          "group": "Species",
+          "visible": false,
+          "legend_type": "continuous",
+          "legend_label": "species",
+          "default_style": {
+            "fill-color": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "get",
+                "richness"
+              ],
+              0,
+              "#000004",
+              20,
+              "#3b0f70",
+              40,
+              "#8c2981",
+              60,
+              "#de4968",
+              80,
+              "#fe9f6d",
+              100,
+              "#fcfdbf"
+            ],
+            "fill-opacity": 0.75
+          },
+          "tooltip_fields": [
+            "richness",
+            "listed",
+            "plants",
+            "invertebrates",
+            "birds",
+            "mammals",
+            "fish",
+            "amphibians",
+            "reptiles",
+            "richness_max"
+          ],
+          "outline_style": {
+            "line-opacity": 0
+          }
         }
       ]
     },
