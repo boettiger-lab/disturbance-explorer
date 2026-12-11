@@ -27,9 +27,12 @@ per AS (
   FROM rc LEFT JOIN b8 ON b8.h0 = rc.h0 AND b8.h8 = rc.h8 GROUP BY rc.sci
 ),
 -- The quoted passage: the Service's fire-threat finding with the highest score among passages
--- that name fire, weighting passages that name it more often. The quote is the first sentence
--- that names fire, with the next sentence when that one is short. Common abbreviations such as
--- 'pp.' are protected with '§' before the split.
+-- that name fire. Passages that name fire more often score higher, and regulatory boilerplate
+-- (lists of activities that could result in take, section 7 consultation) much lower. Ties go
+-- to the passage that names fire most often, then to the latest document. The quote is the
+-- first sentence that names fire and the species' genus, or else the first that names fire,
+-- skipping rows of status tables where it can, with the next sentence when that one is short.
+-- Common abbreviations such as 'pp.' are protected with '§' before the split.
 ev AS (
   SELECT sci, doc_type, doc_date, page, url,
          CASE WHEN regexp_matches(q, '^[a-z(,;]') THEN '…' ELSE '' END
@@ -38,19 +41,26 @@ ev AS (
   SELECT *, replace(trim(array_to_string(sents[i:CASE WHEN length(sents[i]) < 150 THEN i + 1 ELSE i END], '. ')), '§', ' ')
               || CASE WHEN i < len(sents) THEN '.' ELSE '' END AS q
   FROM (
-  SELECT *, list_filter(list_transform(sents, (x, k) -> CASE WHEN regexp_matches(lower(x), '\b(wild)?fires?\b|\bburn') THEN k END), k -> k IS NOT NULL)[1] AS i
+  SELECT *, coalesce(
+           list_filter(list_transform(sents, (x, k) -> CASE WHEN regexp_matches(lower(x), '\b(wild)?fires?\b|\bburn') AND NOT regexp_matches(x, '(Extant|Extirpated).*(Extant|Extirpated)|Factor [A-E]:.*Factor [A-E]:')
+                                                              AND contains(x, split_part(sci, ' ', 1)) THEN k END), k -> k IS NOT NULL)[1],
+           list_filter(list_transform(sents, (x, k) -> CASE WHEN regexp_matches(lower(x), '\b(wild)?fires?\b|\bburn') AND NOT regexp_matches(x, '(Extant|Extirpated).*(Extant|Extirpated)|Factor [A-E]:.*Factor [A-E]:') THEN k END), k -> k IS NOT NULL)[1],
+           list_filter(list_transform(sents, (x, k) -> CASE WHEN regexp_matches(lower(x), '\b(wild)?fires?\b|\bburn') THEN k END), k -> k IS NOT NULL)[1]) AS i
   FROM (
   SELECT *, string_split(regexp_replace(text, '\b(pp|p|al|e\.g|i\.e|fig|figs|no|U\.S|ca|vs|sp|spp)\. ', '\1.§', 'gi'), '. ') AS sents
   FROM (
     SELECT unnest(string_split(p.sci_names, '; ')) AS sci, p.doc_type, p.doc_date, p.page, p.url, p.text,
-           c.fire_threat * least(len(regexp_extract_all(lower(p.text), '\b(wild)?fires?\b|\bburn')), 4) AS score
+           len(regexp_extract_all(lower(p.text), '\b(wild)?fires?\b|\bburn')) AS nfire,
+           c.fire_threat * least(len(regexp_extract_all(lower(p.text), '\b(wild)?fires?\b|\bburn')), 4)
+             * CASE WHEN regexp_matches(lower(p.text), 'potentially harm|result in ‘‘take|result in "take|activities that could|prohibitions? (in|under|of) section|section 7\s?\(a\)')
+                    THEN 0.2 ELSE 1 END AS score
     FROM read_parquet('s3://public-usfws/esa-documents/california/coded.parquet') c
     JOIN read_parquet('s3://public-usfws/esa-documents/california/passages.parquet') p USING (passage_id)
     WHERE c.fire_threat >= 0.5 AND c.direction <> 'not a threat finding'
       AND len(regexp_extract_all(lower(p.text), '\b(wild)?fires?\b|\bburn')) >= 1
   )
   WHERE sci IN (SELECT sci FROM touched)
-  QUALIFY row_number() OVER (PARTITION BY sci ORDER BY score DESC) = 1
+  QUALIFY row_number() OVER (PARTITION BY sci ORDER BY score DESC, nfire DESC, doc_date DESC, page, text) = 1
   )))
 )
 SELECT sf.common, per.sci AS scientific, sf.taxon, sf.status,
