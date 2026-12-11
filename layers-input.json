@@ -73,7 +73,22 @@
         ]
       }
     },
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/hex.js",
+    {
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/hex.js",
+      "options": {
+        "layers": [
+          {
+            "layer_id": "sgcn-richness",
+            "display_name": "SGCN richness (ranges per cell)",
+            "sql": "SELECT h8, SWAP_Scientific FROM read_parquet('s3://public-swap/california/swap-2025/sgcn-ranges/hex/h0=*/data_0.parquet', hive_partitioning = true) WHERE Range <> 'No Range' GROUP BY h8, SWAP_Scientific",
+            "agg": "COUNT_DISTINCT",
+            "value_column": "SWAP_Scientific",
+            "palette": "viridis",
+            "opacity": 0.7
+          }
+        ]
+      }
+    },
     "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/draw.js",
     {
       "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.0.0/core/plugins/uploads.js",
@@ -208,6 +223,14 @@
       "options": {
         "button": true,
         "agent_tool": false
+      }
+    },
+    {
+      "url": "plugins/start-hidden.js",
+      "options": {
+        "layers": [
+          "hex-sgcn-richness"
+        ]
       }
     }
   ],
