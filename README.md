@@ -9,7 +9,7 @@ The app is a [GLEN](https://github.com/SchmidtDSE/glen) v5 configuration: `index
 ## Tabs
 
 - **Explore.** The analysis as fixed, reviewable SQL, for one subject at a time.
-- **View.** CAL FIRE perimeters with a fire-year slider, MTBS perimeters, FPA-FOD ignitions, wildfire hazard potential, CWHR habitat types, SGCN ranges, NatureServe's imperiled-species richness (MoBI), LANDFIRE 2024 vegetation type, condition class and surface fuels, 30x30 conserved areas, CalEnviroScreen 5.0, census tracts and counties.
+- **View.** CAL FIRE perimeters with a fire-year slider, MTBS perimeters, FPA-FOD ignitions, wildfire hazard potential, CWHR habitat types, SGCN ranges, SGCN range richness (species per H3 cell, prebuilt from the CDFW ranges; see `sgcn-richness/`), NatureServe's imperiled-species richness (MoBI), LANDFIRE 2024 vegetation type, condition class and surface fuels, 30x30 conserved areas, CalEnviroScreen 5.0, census tracts and counties.
 - **Species models.** glen's SDM plugin: fit a species distribution model from GBIF records or uploaded points (eDNA, acoustic or camera detections) on the hexsdm server, to show how new monitoring data changes the picture.
 - **Chat.** An agent with the same data and the report's subjects.
 
