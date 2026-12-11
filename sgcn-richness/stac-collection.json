@@ -1,0 +1,164 @@
+{
+ "stac_version": "1.1.0",
+ "type": "Collection",
+ "id": "swap-2025-sgcn-richness",
+ "stac_extensions": [
+  "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+ ],
+ "title": "California SWAP 2025 SGCN range richness",
+ "description": "Richness of California's Species of Greatest Conservation Need (SGCN): for each H3 resolution 8 cell (about 0.74 km²), the number of SGCN species whose range, as mapped by the California Department of Fish and Wildlife for the State Wildlife Action Plan 2025, touches the cell. Built from the swap-2025-sgcn-ranges collection: 1,253 species with a range map, leaving out the 183 recorded as 'No Range', whose shared placeholder polygon in the Pacific is not a range. Counts are also given by taxonomic group and for listed species (state or federally Endangered or Threatened, or a State Rare Plant).\n\nA range is counted in every resolution 8 cell it touches, so a range that only grazes a cell counts there in full. Ranges are extents of occurrence, not habitat maps: a cell's count is the number of SGCN species that may occur there. Marine and shoreline ranges are included, so cells reach offshore.\n\nThe PMTiles draw one H3 resolution per zoom band (resolution 5 to zoom 6, 6 at zooms 7-8, 7 at zoom 9, 8 from zoom 10). A coarser cell carries the mean of the resolution 8 cells under it, rounded to one decimal, and their maximum as richness_max, so the colour scale means the same at every zoom. Use the hex parquet for analysis.",
+ "license": "CC-BY-4.0",
+ "keywords": [
+  "California",
+  "CDFW",
+  "State Wildlife Action Plan",
+  "SWAP 2025",
+  "SGCN",
+  "species richness",
+  "biodiversity",
+  "H3"
+ ],
+ "extent": {
+  "spatial": {
+   "bbox": [
+    [
+     -125.6,
+     32.4,
+     -114.1,
+     42.1
+    ]
+   ]
+  },
+  "temporal": {
+   "interval": [
+    [
+     "2025-01-01T00:00:00Z",
+     null
+    ]
+   ]
+  }
+ },
+ "providers": [
+  {
+   "name": "California Department of Fish and Wildlife (CDFW)",
+   "roles": [
+    "producer",
+    "licensor"
+   ],
+   "url": "https://www.arcgis.com/home/item.html?id=ab68287bb4b2492ea39a313b52746a2b"
+  },
+  {
+   "name": "Boettiger Lab",
+   "roles": [
+    "processor",
+    "host"
+   ],
+   "url": "https://boettigerlab.berkeley.edu"
+  }
+ ],
+ "table:columns": [
+  {
+   "name": "h8",
+   "description": "H3 resolution 8 cell (native resolution)"
+  },
+  {
+   "name": "richness",
+   "description": "Number of SGCN species whose CDFW range touches the cell"
+  },
+  {
+   "name": "listed",
+   "description": "Of those, species that are state or federally Endangered or Threatened, or a State Rare Plant"
+  },
+  {
+   "name": "plants",
+   "description": "Of those, plants"
+  },
+  {
+   "name": "invertebrates",
+   "description": "Of those, invertebrates"
+  },
+  {
+   "name": "birds",
+   "description": "Of those, birds"
+  },
+  {
+   "name": "mammals",
+   "description": "Of those, mammals"
+  },
+  {
+   "name": "fish",
+   "description": "Of those, fish"
+  },
+  {
+   "name": "amphibians",
+   "description": "Of those, amphibians"
+  },
+  {
+   "name": "reptiles",
+   "description": "Of those, reptiles"
+  },
+  {
+   "name": "h7",
+   "description": "Parent cell at resolution 7"
+  },
+  {
+   "name": "h6",
+   "description": "Parent cell at resolution 6"
+  },
+  {
+   "name": "h5",
+   "description": "Parent cell at resolution 5"
+  },
+  {
+   "name": "h0",
+   "description": "Parent cell at resolution 0 (partition key)"
+  }
+ ],
+ "links": [
+  {
+   "rel": "derived_from",
+   "href": "https://s3-west.nrp-nautilus.io/public-swap/california/swap-2025/sgcn-ranges/stac-collection.json",
+   "type": "application/json",
+   "title": "California SWAP 2025 Species of Greatest Conservation Need ranges"
+  },
+  {
+   "rel": "describedby",
+   "href": "https://s3-west.nrp-nautilus.io/public-swap/california/swap-2025/sgcn-richness/README.md",
+   "type": "text/markdown"
+  },
+  {
+   "rel": "via",
+   "href": "https://github.com/boettiger-lab/disturbance-explorer/tree/main/sgcn-richness",
+   "title": "Build script"
+  }
+ ],
+ "assets": {
+  "sgcn-richness-pmtiles": {
+   "href": "https://s3-west.nrp-nautilus.io/public-swap/california/swap-2025/sgcn-richness.pmtiles",
+   "type": "application/vnd.pmtiles",
+   "title": "SGCN range richness — hex PMTiles",
+   "roles": [
+    "data",
+    "visual"
+   ],
+   "vector:layers": [
+    "sgcn-richness"
+   ]
+  },
+  "sgcn-richness-hex": {
+   "href": "https://s3-west.nrp-nautilus.io/public-swap/california/swap-2025/sgcn-richness/hex/h0=*/data_0.parquet",
+   "type": "application/vnd.apache.parquet",
+   "title": "SGCN range richness — H3 hex parquet (resolution 8)",
+   "roles": [
+    "data"
+   ],
+   "h3:native_resolution": 8,
+   "h3:parent_resolutions": [
+    7,
+    6,
+    5,
+    0
+   ]
+  }
+ }
+}

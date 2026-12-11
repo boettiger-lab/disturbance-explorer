@@ -1,0 +1,41 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sgcn-richness
+  namespace: biodiversity
+  labels: {app: sgcn-richness}
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: sgcn-richness}
+    spec:
+      restartPolicy: Never
+      priorityClassName: opportunistic
+      automountServiceAccountToken: false
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: topology.kubernetes.io/region, operator: In, values: ["us-west"]}
+      containers:
+        - name: build
+          image: ghcr.io/boettiger-lab/datasets:latest
+          command: ["bash", "-c"]
+          args:
+            - |
+              set -euo pipefail
+              git clone -q --depth 1 --branch "$BRANCH" https://github.com/boettiger-lab/disturbance-explorer /tmp/repo
+              python3 /tmp/repo/sgcn-richness/build.py
+          env:
+            - {name: BRANCH, value: main}
+            - {name: S3_ENDPOINT, value: rook-ceph-rgw-nautiluss3.rook}
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom: {secretKeyRef: {name: aws, key: AWS_ACCESS_KEY_ID}}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: aws, key: AWS_SECRET_ACCESS_KEY}}
+          resources:
+            requests: {cpu: "2", memory: 8Gi, ephemeral-storage: 10Gi}
+            limits: {cpu: "2", memory: 9Gi, ephemeral-storage: 12Gi}
