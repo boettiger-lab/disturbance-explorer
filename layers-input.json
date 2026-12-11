@@ -723,6 +723,64 @@
       ]
     },
     {
+      "id": "recovery",
+      "label": "Land cover since the fire",
+      "color": "#2e7d32",
+      "blurb": "How much of the burned ground was forest before its fire, how much is forest now, and what the lost forest has become.",
+      "method": "Annual NLCD Collection 1.2 (USGS/MRLC), 30 m, as the dominant class in each H3 resolution-10 cell. Each burned cell is dated by its latest fire in the report's years and compared in the last NLCD map year before that fire (map years 1985, 1990, 1994, 1996, 1998, 2000, 2001, 2005, 2010, then annually from 2015) and in 2025. Forest is NLCD classes 41-43 (deciduous, evergreen, mixed). Fires before 1986 have no pre-fire map and fires in 2025 no post-fire one, so they are left out. Shrub and grass are a normal stage after stand-replacing fire; a forest share that stays low many years on is a sign of slow or failed recovery, not proof of it.",
+      "queries": {
+        "summary": {
+          "file": "sql/recovery/summary.sql"
+        },
+        "fate": {
+          "file": "sql/recovery/fate.sql"
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "frac_forest_before",
+          "label": "Burned ground that was forest before its fire",
+          "format": "pct",
+          "detail_field": "acres_compared",
+          "detail_template": "of {} compared",
+          "detail_format": "acres"
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "frac_forest_now",
+          "label": "Forest in 2025",
+          "format": "pct"
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "frac_forest_lost",
+          "label": "Pre-fire forest that is not forest in 2025",
+          "format": "pct",
+          "detail_field": "acres_forest_lost",
+          "detail_format": "acres"
+        },
+        {
+          "type": "bar",
+          "query": "fate",
+          "title": "Pre-fire forest by its 2025 land cover",
+          "category": "cover",
+          "series": [
+            {
+              "field": "acres",
+              "label": "Acres",
+              "color": "#2e7d32"
+            }
+          ],
+          "format": "acres",
+          "label_width": 150
+        }
+      ]
+    },
+    {
       "id": "mobi",
       "label": "Biodiversity importance",
       "color": "#6a1b9a",
@@ -1384,6 +1442,115 @@
           "display_name": "Surface fuel models (LANDFIRE 2024)",
           "group": "Vegetation and fuels",
           "visible": false
+        }
+      ]
+    },
+    {
+      "collection_id": "nlcd-annual",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-land-cover/nlcd/collection.json",
+      "assets": [
+        {
+          "id": "nlcd-cog-2025",
+          "display_name": "Land cover by year (Annual NLCD 1985–2025)",
+          "group": "Land cover and water",
+          "visible": false,
+          "versions": [
+            {
+              "label": "2025",
+              "asset_id": "nlcd-cog-2025"
+            },
+            {
+              "label": "2024",
+              "asset_id": "nlcd-cog-2024"
+            },
+            {
+              "label": "2023",
+              "asset_id": "nlcd-cog-2023"
+            },
+            {
+              "label": "2022",
+              "asset_id": "nlcd-cog-2022"
+            },
+            {
+              "label": "2021",
+              "asset_id": "nlcd-cog-2021"
+            },
+            {
+              "label": "2020",
+              "asset_id": "nlcd-cog-2020"
+            },
+            {
+              "label": "2019",
+              "asset_id": "nlcd-cog-2019"
+            },
+            {
+              "label": "2018",
+              "asset_id": "nlcd-cog-2018"
+            },
+            {
+              "label": "2017",
+              "asset_id": "nlcd-cog-2017"
+            },
+            {
+              "label": "2016",
+              "asset_id": "nlcd-cog-2016"
+            },
+            {
+              "label": "2015",
+              "asset_id": "nlcd-cog-2015"
+            },
+            {
+              "label": "2010",
+              "asset_id": "nlcd-cog-2010"
+            },
+            {
+              "label": "2005",
+              "asset_id": "nlcd-cog-2005"
+            },
+            {
+              "label": "2001",
+              "asset_id": "nlcd-cog-2001"
+            },
+            {
+              "label": "2000",
+              "asset_id": "nlcd-cog-2000"
+            },
+            {
+              "label": "1998",
+              "asset_id": "nlcd-cog-1998"
+            },
+            {
+              "label": "1996",
+              "asset_id": "nlcd-cog-1996"
+            },
+            {
+              "label": "1994",
+              "asset_id": "nlcd-cog-1994"
+            },
+            {
+              "label": "1990",
+              "asset_id": "nlcd-cog-1990"
+            },
+            {
+              "label": "1985",
+              "asset_id": "nlcd-cog-1985"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "collection_id": "usgs-nhd-perennial-streams",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-usgs-nhd/perennial-streams/stac-collection.json",
+      "assets": [
+        {
+          "id": "perennial-streams-pmtiles",
+          "display_name": "Perennial streams and rivers (USGS NHD)",
+          "group": "Land cover and water",
+          "visible": false,
+          "tooltip_fields": [
+            "GNIS_NAME"
+          ]
         }
       ]
     }
