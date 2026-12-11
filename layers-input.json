@@ -46,7 +46,9 @@
       "Which listed species had the largest share of their range burned since 2017?",
       "How much of the Dixie Fire burned at high severity, and in which habitats?",
       "How much of the burned ground since 2020 lies in 30x30 Conservation Areas?",
-      "Show me disadvantaged communities near fires of the last five years."
+      "Show me disadvantaged communities near fires of the last five years.",
+      "Which listed species in the Dixie Fire's footprint does the Fish and Wildlife Service consider threatened by fire? Quote what it wrote.",
+      "Does the Service treat fire suppression or more fire as the threat to the Santa Cruz cypress, and has that changed since its listing?"
     ]
   },
   "links": {
@@ -224,6 +226,9 @@
     },
     "SGCN_ROWS": {
       "file": "sql/species/sgcn.sql"
+    },
+    "LISTED_ROWS": {
+      "file": "sql/listed/rows.sql"
     }
   },
   "subject": {
@@ -929,6 +934,102 @@
               "field": "frac_burned_unprotected",
               "label": "Burned, unprotected",
               "format": "pct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "listed",
+      "label": "Listed species",
+      "color": "#b0301e",
+      "blurb": "Species listed under the Endangered Species Act whose ranges the fires reached, with what the Fish and Wildlife Service has written about fire as a threat to each.",
+      "method": "Ranges are the Fish and Wildlife Service's current range maps for the 291 species listed in California, on H3 resolution 8. A range's burned share is the area of burned resolution-10 cells inside it. The fire findings come from each species' listing rule and latest 5-year review: a decision model (Jev) read every passage that mentions fire and scored whether the Service finds fire a threat to the species and in which direction. A species counts as threatened by fire when one passage scores 0.5 or more with a direction other than 'not a threat finding'. In a blind check of 22 passages the model made no false calls and missed 4 of 15 findings, so the count is a lower bound. The quoted passage is the highest-scoring finding that names fire. The documents, codes and method are in esa-text/ in the app's repository, and the chat can quote and search them.",
+      "queries": {
+        "rows": {
+          "file": "sql/listed/rows.sql"
+        },
+        "summary": {
+          "file": "sql/listed/summary.sql"
+        },
+        "directions": {
+          "file": "sql/listed/directions.sql"
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "n_reached",
+          "label": "Listed species ranges reached by fire",
+          "format": "int"
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "n_fire_threat",
+          "label": "Species the Service finds threatened by fire",
+          "format": "int"
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "n_fire_threat_10pct",
+          "label": "Threatened by fire with 10% or more of range burned",
+          "format": "int"
+        },
+        {
+          "type": "bar",
+          "query": "directions",
+          "title": "Direction of the fire threat",
+          "category": "direction",
+          "series": [
+            {
+              "field": "n",
+              "label": "Species",
+              "color": "#b0301e"
+            }
+          ],
+          "format": "int"
+        },
+        {
+          "type": "table",
+          "query": "rows",
+          "title": "Listed species by share of range burned",
+          "columns": [
+            {
+              "field": "common",
+              "label": "Species"
+            },
+            {
+              "field": "status",
+              "label": "Status"
+            },
+            {
+              "field": "frac_range_burned",
+              "label": "Range burned",
+              "format": "pct"
+            },
+            {
+              "field": "burned_acres",
+              "label": "Acres burned",
+              "format": "acres"
+            },
+            {
+              "field": "fire_threat",
+              "label": "Fire a threat"
+            },
+            {
+              "field": "directions",
+              "label": "Direction"
+            },
+            {
+              "field": "source",
+              "label": "Source"
+            },
+            {
+              "field": "quote",
+              "label": "Passage"
             }
           ]
         }
