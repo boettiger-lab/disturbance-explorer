@@ -1,0 +1,36 @@
+# Codebook for fire as a threat in US Fish and Wildlife Service listing rules and 5-year reviews
+# for ESA-listed species in California.
+# Questions use the Jev request format (noul, choice) and run on any Jev-compatible decision model
+# (Kev on cirrus, or Jev). One pass, run only on passages that match the fire pattern in
+# 03_passages.py. The state sent to the model is a header (document title and the California
+# listed species it covers) followed by the passage.
+
+passes:
+  fire:
+    fire_threat:
+      type: noul
+      instructions: >-
+        Does this passage conclude that fire, or a change in the fire regime (more fire or less
+        fire), threatens or harms the listed species named in the header or its habitat? Answer
+        yes only if the passage states this as the Service's finding about this species. Answer
+        no if fire is only background, a habitat description, a summary of a public comment, a
+        threat to a different species, or is judged not to be a threat.
+    direction:
+      type: choice
+      instructions: How does this passage treat fire for the listed species?
+      criteria:
+        more fire: >-
+          fire that is more frequent, larger or more severe than the species or its habitat can
+          withstand harms the species
+        fire suppression: >-
+          fire suppression or exclusion, or too little fire, harms the species (for example the
+          species needs fire and its absence leads to overgrown habitat)
+        post-fire effects: >-
+          effects that follow fire harm the species: erosion, sedimentation, debris flows,
+          invasion by nonnative grasses or weeds, or type conversion of the vegetation
+        fire management: >-
+          fire-management activities harm the species: fuel breaks, fuel reduction, fire
+          retardant, firefighting, fire lines, or prescribed burns
+        not a threat finding: >-
+          background, description of habitat or methods, a response to a comment, a threat to
+          another species, or a statement that fire is not a threat

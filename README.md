@@ -11,7 +11,7 @@ The app is a [GLEN](https://github.com/SchmidtDSE/glen) v5 configuration: `index
 - **Explore.** The analysis as fixed, reviewable SQL, for one subject at a time.
 - **View.** CAL FIRE perimeters with a fire-year slider, MTBS perimeters, FPA-FOD ignitions, wildfire hazard potential, CWHR habitat types, SGCN ranges, SGCN range richness (species per H3 cell, prebuilt from the CDFW ranges; see `sgcn-richness/`), NatureServe's imperiled-species richness (MoBI), LANDFIRE 2024 vegetation type, condition class and surface fuels, Annual NLCD land cover by year (1985–2025), NHD perennial streams and rivers, 30x30 conserved areas, CalEnviroScreen 5.0, census tracts and counties.
 - **Species models.** glen's SDM plugin: fit a species distribution model from GBIF records or uploaded points (eDNA, acoustic or camera detections) on the hexsdm server, to show how new monitoring data changes the picture.
-- **Chat.** An agent with the same data and the report's subjects.
+- **Chat.** An agent with the same data and the report's subjects. It can also read the Fish and Wildlife Service's listing rule and latest 5-year review for each of the 291 species listed in California, with each passage that mentions fire coded for whether the Service finds fire a threat and in which direction (see `esa-text/`). It quotes the passages and can ask new questions of them with a decision model.
 
 ## Subjects on the Explore tab
 
@@ -59,7 +59,7 @@ Checked so far:
 
 ## Deployment
 
-The Deployment `disturbance-explorer` runs in the NRP `biodiversity` namespace. Its init container clones this repo's `main` and glen-template's shared nginx snippets (`nginx-v2`, by commit). nginx relays `/api/mcp` to the shared duckdb-geo server, `/api/llm/` to open-llm-proxy and `/api/sdm` to the hexsdm server, each with this app's key, so the browser holds none.
+The Deployment `disturbance-explorer` runs in the NRP `biodiversity` namespace. Its init container clones this repo's `main` and glen-template's shared nginx snippets (`nginx-v2`, by commit). nginx relays `/api/mcp` to the shared duckdb-geo server, `/api/llm/` to open-llm-proxy `/api/sdm` to the hexsdm server and `/api/text` to this app's text server (`k8s/text-query.yaml`), each with this app's key, so the browser holds none.
 
 ```bash
 kubectl apply -f k8s/
@@ -74,6 +74,9 @@ Keys the Deployment reads, all in `biodiversity`:
 | `duckdb-mcp-auth` | `MCP_AUTH_TOKEN` | `/api/mcp` (shared by the lab's public apps) |
 | `open-llm-proxy-app-keys` | `disturbance-explorer` | `/api/llm/`, public tier; the same key must be in the proxy's `open-llm-proxy-client-keys` |
 | `sdm-mcp-tokens` | `disturbance-explorer` | `/api/sdm`; the hexsdm server reads its tokens at start-up, so it needs a restart after a key is added |
+| `disturbance-text-query-auth` | `token` | `/api/text`; the text server mounts the same Secret as its caller token |
+
+The text server reads `disturbance-text-query`: `decision-token` is the OpenRouter key for Jev, and `kev-token` is the key for Kev, a free fallback.
 
 ## Open questions
 

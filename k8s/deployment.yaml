@@ -61,7 +61,7 @@ spec:
         - name: MCP_TILES_SOURCE
           value: "https://duckdb-mcp.nrp-nautilus.io/tiles/"
         - name: APP_NGINX_VARS
-          value: '${SDM_AUTH_TOKEN}'
+          value: '${SDM_AUTH_TOKEN} ${TEXT_AUTH_TOKEN}'
         # Same-origin MCP path: nginx proxies it to the shared server and
         # attaches the bearer token, so the browser never holds the token
         # (geo-query#453). Absolute, because GLEN does new URL(mcp_url).
@@ -79,6 +79,13 @@ spec:
             secretKeyRef:
               name: sdm-mcp-tokens
               key: disturbance-explorer
+              optional: true
+        # This app's token for its text server; nginx attaches it on /api/text.
+        - name: TEXT_AUTH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: disturbance-text-query-auth
+              key: token
               optional: true
         - name: LLM_ENDPOINT
           value: "https://open-llm-proxy.nrp-nautilus.io/v1"

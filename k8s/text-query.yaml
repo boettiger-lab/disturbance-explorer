@@ -1,0 +1,234 @@
+# Text server for the app: SchmidtDSE/text-query over ESA documents for species listed in
+# California (listing rules and 5-year status reviews, public domain). Built by
+# esa-text/ in this repository and published to s3://public-usfws/esa-documents/california/.
+#
+# It has no ingress of its own. The app's nginx proxies /api/text to this Service and adds
+# the app's bearer token, so the browser never holds it.
+#
+# Hardened as the High Seas text server is (boettiger-lab/bosl-high-seas
+# k8s/text-query-deployment.yaml): a baked image pinned by digest, non-root, read-only root
+# filesystem, no capabilities, no service-account token, a named caller token, DuckDB bounded
+# to the pod's limits, and a NetworkPolicy in both directions.
+#
+# Secrets, created once and never committed:
+#   disturbance-text-query       key decision-token: the OpenRouter key for Jev, copied from
+#                                schmidtdse/high-seas-text-query; key kev-token: the key
+#                                for Kev, the free fallback below
+#   disturbance-text-query-auth  key token: this app's caller token; the nginx Deployment
+#                                reads the same Secret as TEXT_AUTH_TOKEN
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: disturbance-text-query
+  namespace: biodiversity
+data:
+  instructions.md: |
+    Runs codebook questions over US Fish and Wildlife Service documents with a decision model
+    (Jev), and reads rows of the document tables. The corpus is the listing rule and the most
+    recent 5-year status review of each of the 291 Endangered or Threatened species whose range
+    includes California (ECOS, December 2026), in 28,730 passages of about 120 to 300 words.
+    The documents are US government works in the public domain. Listing rules before 1994 come
+    from scanned Federal Register issues, so their text has OCR errors.
+
+    Tables: two DuckDB views, so query them by name, e.g. `SELECT * FROM coded LIMIT 5`.
+    There are no other tables; do not list or guess tables. Snapshot 2026-12-11.
+
+    - `passages`: one row per passage. `passage_id`, `doc_id`, `sci_names` and
+      `common_names` (the California listed species the document covers, separated by '; '),
+      `doc_type` ('listing rule' or '5-year review'), `doc_date`, `title`, `url` (the PDF),
+      `page` (the printed Federal Register page for listing rules, the PDF page for reviews),
+      `ordinal`, `text`.
+    - `coded`: `passage_id` plus answers to the fire codebook (esa-text/codebooks/esa-fire.yaml
+      in boettiger-lab/disturbance-explorer), filled only for the 2,310 passages that mention
+      fire and NULL otherwise. `fire_threat` = P(the passage finds that fire or a change in the
+      fire regime threatens the species). `direction` is one of 'more fire', 'fire
+      suppression', 'post-fire effects', 'fire management', 'not a threat finding', with its
+      probability `direction_p`.
+
+    How to use the tools:
+
+    - Use `read_rows` with `coded JOIN passages USING (passage_id)` for questions the codebook
+      answers. A passage is a fire-threat finding when fire_threat >= 0.5 and direction is not
+      'not a threat finding'; by that rule 176 of the 291 species have one. Find a species with
+      `list_contains(string_split(sci_names, '; '), 'Rana draytonii')` or ILIKE on
+      common_names. Scientific names follow ECOS and match SCINAME in the USFWS range maps.
+    - Use `decide` for new questions. Narrow the rows first with SQL (species, doc_type or a
+      keyword) to at most 400, pass `context_column='title'`, and keep `passage_id`, `title`,
+      `doc_type`, `doc_date`, `url` and `page` in the SELECT so answers can be cited.
+    - Quote passages as evidence with the document title, date and page, and link the url. Say
+      that the codes come from a decision model: in a check of 22 hand-labelled passages it made
+      no false calls and missed 4 of 15 threat findings, so counts are a lower bound.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: disturbance-text-query
+  namespace: biodiversity
+spec:
+  selector:
+    app: disturbance-text-query
+  ports:
+  - port: 8000
+    targetPort: 8000
+---
+# Ingress only from the app's pods. Egress only to cluster DNS and https on public addresses:
+# the documents on s3-west, the decision model on OpenRouter, and any https://
+# read in a query. No in-cluster service is reachable.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: disturbance-text-query-containment
+  namespace: biodiversity
+spec:
+  podSelector:
+    matchLabels:
+      app: disturbance-text-query
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: disturbance-explorer
+    ports:
+    - port: 8000
+      protocol: TCP
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - port: 53
+      protocol: UDP
+    - port: 53
+      protocol: TCP
+  - to:
+    - ipBlock:
+        cidr: 0.0.0.0/0
+        except:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+        - 100.64.0.0/10
+        - 169.254.0.0/16
+        - 127.0.0.0/8
+    - ipBlock:
+        cidr: ::/0
+        except:
+        - fc00::/7
+        - fe80::/10
+        - ::1/128
+    ports:
+    - port: 443
+      protocol: TCP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: disturbance-text-query
+  namespace: biodiversity
+  labels:
+    app: disturbance-text-query
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: disturbance-text-query
+  template:
+    metadata:
+      labels:
+        app: disturbance-text-query
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: server
+        # Built from SchmidtDSE/text-query f9a8d5c (PR #5), as in the High Seas app.
+        image: ghcr.io/schmidtdse/text-query:f9a8d5c479a483967147b2c20081f6a585a9a53e@sha256:5d56d00989d760e939f351d1dd84af1510ab618ce93621cb6364d6c51948cf90
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        env:
+        # Jev on OpenRouter, as in the High Seas app (text-workflows PLAN.md: faster and more
+        # accurate than Kev in the pilot).
+        - name: DECISION_URL
+          value: https://openrouter.ai/api/v1/systemone
+        - name: DECISION_MODEL
+          value: "~typesafe/jev-latest"
+        # Free fallback: Kev, an open-weight Jev-protocol model on the lab's cirrus cluster.
+        # Set DECISION_URL to https://kev.carlboettiger.info/v1/systemone, DECISION_MODEL to
+        # kev-latest and the token key below to kev-token. Kev is slower (about 6x) and less
+        # accurate than Jev in the text-workflows pilot.
+        - name: DECISION_TOKEN
+          valueFrom:
+            secretKeyRef: {name: disturbance-text-query, key: decision-token}
+        # Public bucket, read anonymously through the public endpoint.
+        - name: S3_ENDPOINT
+          value: s3-west.nrp-nautilus.io
+        - name: TABLES
+          value: passages=s3://public-usfws/esa-documents/california/passages.parquet;coded=s3://public-usfws/esa-documents/california/coded.parquet
+        - name: INSTRUCTIONS_FILE
+          value: /config/instructions.md
+        - name: MAX_ROWS
+          value: "400"
+        - name: MCP_AUTH_TOKENS_DIR
+          value: /etc/mcp-tokens
+        - name: POD_MEMORY_LIMIT
+          valueFrom:
+            resourceFieldRef: {containerName: server, resource: limits.memory}
+        - name: POD_EPHEMERAL_LIMIT
+          valueFrom:
+            resourceFieldRef: {containerName: server, resource: limits.ephemeral-storage}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests: {cpu: "100m", memory: "512Mi", ephemeral-storage: "1Gi"}
+          limits: {cpu: "1", memory: "1Gi", ephemeral-storage: "4Gi"}
+        readinessProbe:
+          httpGet: {path: /health, port: 8000}
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet: {path: /health, port: 8000}
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 6
+        volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
+        - name: mcp-tokens
+          mountPath: /etc/mcp-tokens
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: config
+        configMap:
+          name: disturbance-text-query
+      - name: mcp-tokens
+        secret:
+          secretName: disturbance-text-query-auth
+          defaultMode: 0440
+          items:
+          - key: token
+            path: disturbance-explorer
+      - name: tmp
+        emptyDir:
+          sizeLimit: 4Gi
