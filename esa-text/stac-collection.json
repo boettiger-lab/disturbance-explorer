@@ -1,0 +1,30 @@
+{
+  "type": "Collection",
+  "stac_version": "1.0.0",
+  "id": "usfws-esa-documents-california",
+  "title": "ESA listing rules and 5-year reviews for species listed in California",
+  "description": "Passages from the US Fish and Wildlife Service listing rule and most recent 5-year status review of each Endangered or Threatened species whose range includes California (291 species, ECOS, December 2026). Passages that mention fire are coded with a decision model (Jev) for whether the Service finds fire a threat to the species and in which direction: more fire, fire suppression, post-fire effects or fire management. The documents are US government works in the public domain. Method, results and validation: https://github.com/boettiger-lab/disturbance-explorer/tree/main/esa-text",
+  "license": "other",
+  "keywords": ["Endangered Species Act", "California", "wildfire", "fire regime", "text"],
+  "providers": [
+    {"name": "US Fish and Wildlife Service", "roles": ["producer"], "url": "https://ecos.fws.gov"},
+    {"name": "Boettiger Lab, UC Berkeley", "roles": ["processor", "host"], "url": "https://github.com/boettiger-lab/disturbance-explorer"}
+  ],
+  "extent": {
+    "spatial": {"bbox": [[-124.5, 32.5, -114.1, 42.0]]},
+    "temporal": {"interval": [["1967-03-11T00:00:00Z", "2026-12-11T00:00:00Z"]]}
+  },
+  "links": [
+    {"rel": "license", "href": "https://www.usa.gov/government-works", "title": "US government works"},
+    {"rel": "about", "href": "https://github.com/boettiger-lab/disturbance-explorer/tree/main/esa-text"}
+  ],
+  "assets": {
+    "passages": {"href": "https://s3-west.nrp-nautilus.io/public-usfws/esa-documents/california/passages.parquet", "type": "application/vnd.apache.parquet", "title": "Passages", "description": "One row per passage of every document: passage_id, doc_id, sci_names, common_names, doc_type, doc_date, title, url, page, ordinal, text.", "roles": ["data"]},
+    "coded": {"href": "https://s3-west.nrp-nautilus.io/public-usfws/esa-documents/california/coded.parquet", "type": "application/vnd.apache.parquet", "title": "Fire codes from Jev", "description": "passage_id, fire_threat (probability that the passage finds fire a threat to the species), direction and direction_p. NULL for passages that do not mention fire.", "roles": ["data"]},
+    "coded-kev": {"href": "https://s3-west.nrp-nautilus.io/public-usfws/esa-documents/california/coded_kev.parquet", "type": "application/vnd.apache.parquet", "title": "Fire codes from Kev", "roles": ["data"]},
+    "species-fire": {"href": "https://s3-west.nrp-nautilus.io/public-usfws/esa-documents/california/species_fire.csv", "type": "text/csv", "title": "Fire threat by species", "roles": ["data"]},
+    "manifest": {"href": "https://s3-west.nrp-nautilus.io/public-usfws/esa-documents/california/manifest.csv", "type": "text/csv", "title": "Document manifest", "roles": ["metadata"]},
+    "codebook": {"href": "https://s3-west.nrp-nautilus.io/public-usfws/esa-documents/california/esa-fire.yaml", "type": "application/yaml", "title": "Codebook", "roles": ["metadata"]},
+    "readme": {"href": "https://s3-west.nrp-nautilus.io/public-usfws/esa-documents/california/README.md", "type": "text/markdown", "title": "README", "roles": ["metadata"]}
+  }
+}

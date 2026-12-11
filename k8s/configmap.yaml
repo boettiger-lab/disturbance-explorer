@@ -56,4 +56,18 @@ data:
             proxy_send_timeout 600s;
             proxy_buffering off;
         }
+        # Reverse proxy to this app's text server (k8s/text-query.yaml): ESA listing
+        # rules and 5-year reviews. nginx attaches the app's token from TEXT_AUTH_TOKEN.
+        location /api/text {
+            proxy_set_header X-Real-IP $client_addr;
+            limit_req zone=mcp burst=60 nodelay;
+            proxy_pass http://disturbance-text-query.biodiversity.svc.cluster.local:8000/mcp;
+            proxy_http_version 1.1;
+            proxy_set_header Connection "";
+            proxy_set_header Authorization "Bearer ${TEXT_AUTH_TOKEN}";
+            proxy_set_header X-Glen-App "${GLEN_APP}";
+            proxy_read_timeout 600s;
+            proxy_send_timeout 600s;
+            proxy_buffering off;
+        }
     }
