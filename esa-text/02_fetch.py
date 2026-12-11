@@ -7,14 +7,14 @@ printed page numbers and cut out its pages. Issue PDFs are kept in $DL for rerun
 5-year reviews are PDFs on ECOS's document store.
 
 Outputs: data/text/<doc_id>.txt, data/manifest.csv
-Usage: python3 -I 02_fetch.py   (bulk PDFs go to $DL, default ./dl)
+Usage: python3 -I 02_fetch.py   (bulk PDFs go to $DL, default /tmp/esa-text-dl)
 """
 import collections, concurrent.futures as cf, json, os, pathlib, re, time
 import pandas as pd, pymupdf, requests
 
 HERE = pathlib.Path(__file__).parent
 TXT = HERE / "data" / "text"; TXT.mkdir(parents=True, exist_ok=True)
-DL = pathlib.Path(os.environ.get("DL", str(HERE / "dl"))); DL.mkdir(parents=True, exist_ok=True)
+DL = pathlib.Path(os.environ.get("DL", "/tmp/esa-text-dl")); DL.mkdir(parents=True, exist_ok=True)
 UA = {"User-Agent": "Mozilla/5.0 (research script)"}
 
 docs = pd.read_csv(HERE / "data" / "docs.csv")

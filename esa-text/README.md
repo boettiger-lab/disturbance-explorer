@@ -48,7 +48,7 @@ public domain.
    (<0.2, 0.2–0.5, 0.5–0.8, ≥0.8) for each document type. I labelled them blind; the labels are in
    `data/validation.csv`.
 
-Run everything with `./run_all.sh` (`REFRESH_ECOS=1` re-pulls ECOS; `DL` sets the PDF cache, default `dl/`).
+Run everything with `./run_all.sh` (`REFRESH_ECOS=1` re-pulls ECOS; `DL` sets the PDF cache, default `/tmp/esa-text-dl`: about 9 GB, so keep it on fast local disk, never the home directory).
 
 ## Results (Jev, 2026-12-11)
 
@@ -135,4 +135,4 @@ Published at `s3://public-usfws/esa-documents/california/`:
 - `esa-fire.yaml`: the codebook.
 
 In this directory: the scripts `01`–`06`, `run_all.sh`, `publish.sh` with `upload.py`, the STAC record and the codebook. Running the
-pipeline writes ECOS exports, extracted text and logs to `data/` and the PDF cache (about 9 GB) to `dl/`.
+pipeline writes ECOS exports, extracted text and logs to `data/` and the PDF cache (about 9 GB) to `$DL`, by default `/tmp/esa-text-dl`.
